@@ -4982,12 +4982,13 @@ function renderEnvio(){
           <div style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">🏭 Custos do Fornecedor</div>
           ${(()=>{
             // Agrupa por fornecedor, deduplica por variedade dentro de cada grupo
+            const _normStr=s=>(s||'').toLowerCase().trim().normalize('NFD').replace(/[̀-ͯ]/g,'');
             const grupos = {};
             (env.fornecedorProdutos||[]).forEach(f=>{
               const fNome = f.fornecedor || env.fornecedorNome || 'Fornecedor';
               if(!grupos[fNome]) grupos[fNome]=[];
-              const k=(f.variedade||'').toLowerCase().trim();
-              const exist=grupos[fNome].find(x=>(x.variedade||'').toLowerCase().trim()===k);
+              const k=_normStr(f.variedade);
+              const exist=grupos[fNome].find(x=>_normStr(x.variedade)===k);
               if(!exist || (!exist.custoUnitario && f.custoUnitario)) {
                 if(exist) grupos[fNome].splice(grupos[fNome].indexOf(exist),1);
                 grupos[fNome].push(f);
