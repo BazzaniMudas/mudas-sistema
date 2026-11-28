@@ -7402,9 +7402,16 @@ document.addEventListener('keydown', e=>{
     })
     .on('postgres_changes', {event:'UPDATE', schema:'public', table:'pedidos_vendedor'}, payload=>{
       const p = payload.new;
-      if(p.status !== 'confirmado') return;
       // Atualiza o envio correspondente em tempo real
-      const env = (state.envios||[]).find(x=>x.pedidoVendedorId===p.id);
+      let env = (state.envios||[]).find(x=>x.pedidoVendedorId===p.id);
+      // Fallback: tenta casar por nome do cliente + data de entrega
+      if(!env && p.cliente && p.data_entrega){
+        env = (state.envios||[]).find(x=>
+          (x.cliente||'').toLowerCase().trim()===(p.cliente||'').toLowerCase().trim() &&
+          x.dataEntrega===p.data_entrega && !x.pedidoVendedorId
+        );
+        if(env) env.pedidoVendedorId=p.id; // salva para próximas atualizações
+      }
       if(!env) return;
       const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
       const prodsForn=(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
@@ -7426,6 +7433,37 @@ document.addEventListener('keydown', e=>{
 
   // ── Carrega state da nuvem se localStorage estiver vazio ──
   setTimeout(()=>_loadStateFromSupabase(), 800);
+
+  // ── Polling: verifica atualizações de pedidos confirmados a cada 30s ──
+  async function _pollPedidosConfirmados(){
+    if(!window._sb) return;
+    try{
+      const ids = (state.envios||[]).filter(e=>e.pedidoVendedorId).map(e=>e.pedidoVendedorId);
+      if(!ids.length) return;
+      const {data} = await window._sb.from('pedidos_vendedor').select('*').in('id', ids);
+      if(!data||!data.length) return;
+      let alterou = false;
+      data.forEach(p=>{
+        const env = (state.envios||[]).find(x=>x.pedidoVendedorId===p.id);
+        if(!env) return;
+        const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
+        const prodsForn=(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
+        const novosProd = JSON.stringify(prodsVenda);
+        const atualProd = JSON.stringify(env.produtos);
+        const novosForn = JSON.stringify(prodsForn);
+        const atualForn = JSON.stringify(env.fornecedorProdutos);
+        if(novosProd!==atualProd || novosForn!==atualForn){
+          env.produtos = prodsVenda.map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0}));
+          env.fornecedorProdutos = prodsForn.map(x=>({variedade:x.variedade||x.produto||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0,custoUnitario:x.custoUnitario||0,totalCusto:x.totalCusto||(x.quantidade*x.custoUnitario)||0}));
+          env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
+          env.obs = p.obs||env.obs;
+          alterou = true;
+        }
+      });
+      if(alterou){ salvarEstado(); renderEnvio(); toast('🔄 Pedidos atualizados!'); }
+    }catch(e){}
+  }
+  setInterval(_pollPedidosConfirmados, 30000);
 
   // ── PRÉ-CARREGA CLIENTES para autocomplete instantâneo ──
   setTimeout(()=>{ _bmCarregarClientes().catch(()=>{}); }, 1200);
