@@ -1444,6 +1444,14 @@
           <input type="text" id="envioEditTotalGeral" readonly placeholder="R$ 0,00" style="width:130px;background:rgba(59,130,246,.06);border:1.5px solid rgba(59,130,246,.2);border-radius:8px;padding:7px 12px;font-size:14px;font-weight:900;color:#2563EB;font-family:inherit;text-align:right;">
         </div>
       </div>
+      <!-- FORNECEDORES -->
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <label style="font-size:11px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:.6px;">🏭 Fornecedores</label>
+          <button type="button" id="envioEditAddFornBtn" style="padding:5px 14px;border-radius:7px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:rgba(217,119,6,.1);border:1.5px solid rgba(217,119,6,.3);color:#92400e;">+ Fornecedor</button>
+        </div>
+        <div id="envioEditListaFornecedores"></div>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
         <div class="forn-field"><label>Tipo de entrega</label>
           <select name="eeTipoEntrega" id="envioEditTipoEntrega" style="width:100%;padding:9px 12px;border-radius:9px;border:1.5px solid rgba(59,130,246,.3);font-size:13px;font-family:inherit;color:#1e3a8a;background:#fff;outline:none;">
@@ -2032,6 +2040,7 @@ async function _confirmarImportacao(){
   if(!state.envios) state.envios=[];
   state.envios.push({
     id: uid(),
+    pedidoVendedorId: id,
     dataEntrega: p.data_entrega||'',
     diaEntrega: '',
     cliente: p.cliente||'',
@@ -6254,6 +6263,13 @@ function renderEnvio(){
     if(l) addEnvioEditProdRow(l,null);
   });
 
+  // Botão + Fornecedor
+  const addFornBtn = document.getElementById('envioEditAddFornBtn');
+  if(addFornBtn) addFornBtn.addEventListener('click',()=>{
+    const l=document.getElementById('envioEditListaFornecedores');
+    if(l) addEnvioEditFornRow(l,null);
+  });
+
   // Salvar edição
   form.addEventListener('submit',e=>{
     e.preventDefault();
@@ -6288,6 +6304,16 @@ function renderEnvio(){
     en.entregaInfo  = ei;
     en.produtos     = produtos;
     en.obs          = (fd.get('eeObs')||'').trim();
+    // Salva fornecedores
+    const fornNomes=[...document.querySelectorAll('#envioEditListaFornecedores [name=eeFornNome]')].map(i=>i.value.trim());
+    const fornVars =[...document.querySelectorAll('#envioEditListaFornecedores [name=eeFornVar]')].map(i=>i.value.trim());
+    const fornQtds =[...document.querySelectorAll('#envioEditListaFornecedores [name=eeFornQtd]')].map(i=>Number(i.value)||0);
+    const fornCustos=[...document.querySelectorAll('#envioEditListaFornecedores [name=eeFornCusto]')].map(i=>Number(i.value)||0);
+    en.fornecedorProdutos = fornVars.map((v,k)=>({
+      fornecedor:fornNomes[k]||'',variedade:v,quantidade:fornQtds[k],
+      custoUnitario:fornCustos[k],totalCusto:fornQtds[k]*fornCustos[k]
+    })).filter(f=>f.variedade);
+    en.fornecedorNome=[...new Set(en.fornecedorProdutos.map(f=>f.fornecedor).filter(Boolean))].join(', ')||en.fornecedorNome||'';
     autoRegistrarCliente(en.cliente, en.canal);
     salvarEstado();
     ov.style.display='none';
@@ -6305,6 +6331,30 @@ function _eeCalcTotal(){
   const el=document.getElementById('envioEditTotalGeral');
   if(el) el.value=t>0?brl(t):'';
 }
+function addEnvioEditFornRow(lista, vals){
+  const row = document.createElement('div');
+  row.style.cssText = 'display:grid;grid-template-columns:1.5fr 1.5fr 1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1.5px solid #fde68a;border-radius:10px;';
+  row.innerHTML = `
+    <div class="forn-field" style="margin:0"><label style="font-size:10px">Fornecedor</label>
+      <input type="text" name="eeFornNome" value="${vals?.fornecedor||''}" placeholder="Ex: Juarez" autocomplete="off" style="background:#fff;border:1.5px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;color:#92400e;outline:none;width:100%;"></div>
+    <div class="forn-field" style="margin:0"><label style="font-size:10px">Produto / Variedade</label>
+      <input type="text" name="eeFornVar" value="${vals?.variedade||''}" placeholder="Ex: Hortência" autocomplete="off" style="background:#fff;border:1.5px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;color:#92400e;outline:none;width:100%;"></div>
+    <div class="forn-field" style="margin:0"><label style="font-size:10px">Qtd</label>
+      <input type="number" name="eeFornQtd" value="${vals?.quantidade||''}" min="0" style="background:#fff;border:1.5px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;color:#92400e;outline:none;width:100%;"></div>
+    <div class="forn-field" style="margin:0"><label style="font-size:10px">R$/un</label>
+      <input type="number" name="eeFornCusto" value="${vals?.custoUnitario||''}" step="0.01" min="0" style="background:#fff;border:1.5px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;color:#92400e;outline:none;width:100%;"></div>
+    <div class="forn-field" style="margin:0"><label style="font-size:10px">Total</label>
+      <input type="text" name="eeFornTotal" readonly value="${vals?.totalCusto?brl(vals.totalCusto):''}" style="background:#fef3c7;border:1.5px solid #fde68a;border-radius:7px;padding:7px 10px;font-size:13px;font-family:inherit;color:#92400e;font-weight:800;outline:none;width:100%;"></div>
+    <button type="button" onclick="this.closest('div[style]').remove()" style="padding:6px 10px;border-radius:7px;border:none;background:rgba(220,38,38,.08);color:#dc2626;font-size:16px;cursor:pointer;line-height:1;align-self:flex-end;">×</button>`;
+  // Auto-calcula total ao digitar qtd ou custo
+  row.querySelectorAll('[name=eeFornQtd],[name=eeFornCusto]').forEach(inp=>inp.addEventListener('input',()=>{
+    const q=Number(row.querySelector('[name=eeFornQtd]').value)||0;
+    const c=Number(row.querySelector('[name=eeFornCusto]').value)||0;
+    row.querySelector('[name=eeFornTotal]').value=q&&c?brl(q*c):'';
+  }));
+  lista.appendChild(row);
+}
+
 function addEnvioEditProdRow(lista, vals){
   const row = document.createElement('div');
   row.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr 140px auto;gap:8px;align-items:end;margin-bottom:8px;padding:10px 12px;background:#fff;border:1.5px solid rgba(59,130,246,.18);border-radius:10px;';
@@ -6481,6 +6531,12 @@ document.getElementById('painelEnvio').addEventListener('click', e=>{
       _lista.innerHTML='';
       const prods=(en.produtos&&en.produtos.length)?en.produtos:[{produto:en.produto||'',quantidade:en.quantidade||0,valor:0}];
       prods.forEach(p=>addEnvioEditProdRow(_lista,p));
+    }
+    // Preenche fornecedores
+    const _listaForn=document.getElementById('envioEditListaFornecedores');
+    if(_listaForn){
+      _listaForn.innerHTML='';
+      (en.fornecedorProdutos||[]).forEach(f=>addEnvioEditFornRow(_listaForn,f));
     }
     ov.style.display='flex';
     return;
@@ -7343,6 +7399,25 @@ document.addEventListener('keydown', e=>{
       window._pedidosPendentes=Math.max(0,(window._pedidosPendentes||1)-1);
       _atualizarBadgePedidos();
       _renderPainelPedidos();
+    })
+    .on('postgres_changes', {event:'UPDATE', schema:'public', table:'pedidos_vendedor'}, payload=>{
+      const p = payload.new;
+      if(p.status !== 'confirmado') return;
+      // Atualiza o envio correspondente em tempo real
+      const env = (state.envios||[]).find(x=>x.pedidoVendedorId===p.id);
+      if(!env) return;
+      const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
+      const prodsForn=(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
+      env.cliente = p.cliente||env.cliente;
+      env.dataEntrega = p.data_entrega||env.dataEntrega;
+      env.contato = p.contato||env.contato;
+      env.obs = p.obs||env.obs;
+      env.produtos = prodsVenda.map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0}));
+      env.fornecedorProdutos = prodsForn.map(x=>({variedade:x.variedade||x.produto||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0,custoUnitario:x.custoUnitario||0,totalCusto:x.totalCusto||(x.quantidade*x.custoUnitario)||0}));
+      env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
+      salvarEstado();
+      renderEnvio();
+      toast('🔄 Pedido atualizado pelo vendedor!');
     })
     .subscribe();
 
