@@ -613,7 +613,7 @@ async function enviarPedido(e){
     transporte:   document.getElementById('pTransporte').value||null,
     doca:         document.getElementById('pDoca').value.trim()||null,
     fornecedor:   fornNomesUnicos||null,
-    status:       'pendente'
+    status:       window._editandoConfirmado ? 'confirmado' : 'pendente'
   };
 
   try{
@@ -621,6 +621,7 @@ async function enviarPedido(e){
       const {error}=await sb.from('pedidos_vendedor').update(pedido).eq('id', editandoPedidoId);
       if(error) throw error;
       editandoPedidoId=null;
+      window._editandoConfirmado=false;
       document.getElementById('formPedido').style.display='none';
       document.getElementById('successBox').querySelector('.success-title').textContent='Pedido atualizado!';
       document.getElementById('successBox').querySelector('.success-sub').textContent='Seu pedido foi atualizado e o proprietário já foi notificado.';
@@ -661,6 +662,7 @@ async function editarPedido(pedidoId){
   const {data,error}=await sb.from('pedidos_vendedor').select('*').eq('id',pedidoId).single();
   if(error||!data){alert('Erro ao carregar pedido.');return;}
   editandoPedidoId=pedidoId;
+  window._editandoConfirmado = data.status==='confirmado';
   mudarTab('novo');
   // Limpa listas
   document.getElementById('listaProdutos').innerHTML='';
@@ -723,7 +725,7 @@ async function carregarHistorico(){
       const criadoFmt=p.criado_em?new Date(p.criado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
       const st=p.status||'pendente';
       const stLabel=st==='confirmado'?'✓ Confirmado':st==='recusado'?'✕ Recusado':'⏳ Pendente';
-      const podeEditar=st==='pendente';
+      const podeEditar=st==='pendente'||st==='confirmado';
       return `<div class="hist-item" id="hist_${p.id}">
         <div class="hist-top">
           <div class="hist-cliente">${p.cliente||'—'}</div>
