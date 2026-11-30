@@ -4842,13 +4842,10 @@ function renderEnvio(){
     const listaFiltrada = [...(state.envios||[])].filter(e=>{
       if(envioCanal !== 'todos' && (e.canal||'organico') !== envioCanal) return false;
       if(!cliDataIni && !cliDataFim) return true;
-      const prods = e.produtos&&e.produtos.length ? e.produtos : [{dataEntrega:''}];
-      return prods.some(p=>{
-        const d = _dataProd(e, p);
-        if(cliDataIni && d < cliDataIni) return false;
-        if(cliDataFim && d > cliDataFim) return false;
-        return true;
-      });
+      const d = e.dataEntrega || '';
+      if(cliDataIni && d < cliDataIni) return false;
+      if(cliDataFim && d > cliDataFim) return false;
+      return true;
     }).sort((a,b)=>(a.dataEntrega||'').localeCompare(b.dataEntrega||''));
 
     // Programações com entregas no período (filtradas por canal)
