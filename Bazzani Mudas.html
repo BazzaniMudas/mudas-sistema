@@ -5113,8 +5113,12 @@ function renderEnvio(){
         const prods = e.produtos&&e.produtos.length ? e.produtos : [{dataEntrega:''}];
         const datasNoEnvio = new Set(prods.map(p=>_dataProd(e,p)||'sem-data'));
         datasNoEnvio.forEach(k=>{
+          // Respeita o filtro de período — não renderiza este envio em datas fora do intervalo
+          if(k !== 'sem-data'){
+            if(cliDataIni && k < cliDataIni) return;
+            if(cliDataFim && k > cliDataFim) return;
+          }
           if(!porDia[k]) porDia[k]=[];
-          // Verifica se este envio já está neste dia (pode ser duplicado se todos produtos na mesma data)
           if(!porDia[k].find(i=>i._tipo==='envio'&&i._env.id===e.id&&i._filtroData===k)){
             porDia[k].push({_tipo:'envio', _env:e, _filtroData:k==='sem-data'?'':k});
           }
