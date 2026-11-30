@@ -4863,8 +4863,9 @@ function renderEnvio(){
         if(cliDataIni && d<cliDataIni) return;
         if(cliDataFim && d>cliDataFim) return;
         // Ocultar se já existe um envio criado para este prog+entrega (via link direto ou nome)
+        // Usa TODOS os envios (não só os filtrados) para não mostrar card de novo quando envio está fora do filtro de data
         const clienteProg = _norm(prog.cliente);
-        const jaTemEnvio = listaFiltrada.some(e=>{
+        const jaTemEnvio = (state.envios||[]).some(e=>{
           // 1ª prioridade: link direto (suporte a _progId antigo e _progIds novo)
           if(e._progId && e._progId===prog.id && (e._enIds||[]).includes(en.id)) return true;
           if((e._progIds||[]).includes(prog.id) && (e._enIds||[]).includes(en.id)) return true;
@@ -5112,12 +5113,11 @@ function renderEnvio(){
         // Separa produtos por data efetiva — um envio pode aparecer em múltiplos dias
         const prods = e.produtos&&e.produtos.length ? e.produtos : [{dataEntrega:''}];
         const datasNoEnvio = new Set(prods.map(p=>_dataProd(e,p)||'sem-data'));
-        datasNoEnvio.forEach(k=>{
-          // Respeita o filtro de período — não renderiza este envio em datas fora do intervalo
-          if(k !== 'sem-data'){
-            if(cliDataIni && k < cliDataIni) return;
-            if(cliDataFim && k > cliDataFim) return;
-          }
+        // Se nenhum produto tem data própria, usa a data principal do envio
+        const datasRender = datasNoEnvio.size===1 && datasNoEnvio.has('sem-data')
+          ? new Set([e.dataEntrega||'sem-data'])
+          : datasNoEnvio;
+        datasRender.forEach(k=>{
           if(!porDia[k]) porDia[k]=[];
           if(!porDia[k].find(i=>i._tipo==='envio'&&i._env.id===e.id&&i._filtroData===k)){
             porDia[k].push({_tipo:'envio', _env:e, _filtroData:k==='sem-data'?'':k});
