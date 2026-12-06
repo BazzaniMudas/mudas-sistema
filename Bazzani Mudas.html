@@ -367,12 +367,23 @@
   .contrato-nome{font-size:16px;font-weight:800;color:#fff;letter-spacing:.2px;}
   .contrato-variedade{font-size:13px;color:rgba(255,255,255,.75);font-weight:500;}
   .contrato-produtos-list{display:flex;flex-direction:column;gap:6px;width:100%;margin-bottom:8px;}
-  .contrato-produto-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;}
-  .contrato-produto-row input[type=text]{flex:2;min-width:0;}
-  .contrato-produto-row input[type=number]{width:110px;flex-shrink:0;}
+  .contrato-produto-row{display:grid;grid-template-columns:2fr 70px 110px 110px 36px;gap:6px;align-items:center;margin-bottom:6px;}
+  .contrato-produto-row input{min-width:0;}
+  @media(max-width:700px){
+    .contrato-produto-row{grid-template-columns:1fr 1fr;gap:5px;}
+    .contrato-produto-row input:first-child{grid-column:1/-1;}
+  }
   .contrato-custo-row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;margin-bottom:4px;}
   .contrato-custo-row input{min-width:0;}
   .contrato-prod-label{font-size:12px;font-weight:700;color:var(--verde-escuro);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+  /* Sequências */
+  .seq-group{border:1.5px solid #D6C9A8;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#FDFBF4;}
+  .seq-group-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .seq-titulo{font-size:11px;font-weight:800;color:#5A4020;text-transform:uppercase;letter-spacing:.6px;}
+  .seq-col-headers{display:grid;grid-template-columns:2fr 70px 110px 110px 36px;gap:6px;margin-bottom:4px;padding:0 2px;}
+  .seq-rem-btn{font-size:11px;color:#8B4040;background:none;border:1px solid #D9A0A0;border-radius:6px;padding:2px 8px;cursor:pointer;white-space:nowrap;}
+  .seq-card-block{margin-bottom:12px;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 12px;background:rgba(255,255,255,.04);}
+  .seq-card-titulo{font-size:11px;font-weight:800;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
   .contrato-prod-tag{display:inline-block;background:rgba(255,255,255,.12);border-radius:6px;padding:3px 10px;font-size:12px;color:#fff;margin:2px 3px 2px 0;}
   .contrato-prods-grid{display:flex;gap:10px;flex-direction:column;margin-bottom:14px;}
   .contrato-prod-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);border-radius:8px;padding:8px 12px;}
@@ -609,6 +620,15 @@
   .envio-dia-btn:hover{border-color:var(--dourado);color:var(--verde-escuro);}
   .envio-dia-btn.active{background:var(--verde-escuro);color:#fff;border-color:var(--verde-escuro);}
   .envio-empty{text-align:center;padding:36px;font-size:14px;color:var(--cinza);font-style:italic;}
+  /* ── ENVIO: search bar ── */
+  .envio-search-wrap{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #D1D5DB;border-radius:16px;padding:10px 16px;margin-bottom:20px;transition:border-color .15s;}
+  .envio-search-wrap:focus-within{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+  .envio-search-icon{font-size:18px;color:#9CA3AF;flex-shrink:0;}
+  .envio-search-input{flex:1;border:none;outline:none;font-size:14px;font-family:inherit;font-weight:600;color:#1F2937;background:transparent;}
+  .envio-search-input::placeholder{color:#9CA3AF;font-weight:400;}
+  .envio-search-clear{background:none;border:none;cursor:pointer;font-size:16px;color:#9CA3AF;padding:0 2px;border-radius:50%;transition:color .12s;line-height:1;}
+  .envio-search-clear:hover{color:#EF4444;}
+  .envio-search-results-badge{font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;white-space:nowrap;}
   /* ── ENVIO: summary bar ── */
   .envio-summary-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;}
   .envio-sum-cli{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border-radius:14px;padding:16px 20px;border:1px solid rgba(59,130,246,.2);}
@@ -945,6 +965,7 @@
   <button data-tab="clientes">👥 Clientes</button>
   <button data-tab="envio">🚚 Envio<span id="badgePedidos" style="display:none;background:#ef4444;color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;border-radius:99px;padding:0 4px;margin-left:5px;vertical-align:middle;line-height:16px;text-align:center;"></span></button>
   <button data-tab="financeiro">💰 Financeiro</button>
+  <button id="btnExportarDados" title="Exportar / Importar dados" style="font-size:12px;padding:6px 12px;">💾 Dados</button>
   <button id="btnPrivacy" onclick="_bmTogglePrivacy()" title="Ocultar/mostrar valores">
     <svg id="iconPrivacyOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
     <svg id="iconPrivacyClosed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -1071,14 +1092,8 @@
         <div class="field"><label>Cliente</label><input type="text" name="cliente" placeholder="Nome do cliente" required autocomplete="new-password" data-cli-ac="1"></div>
         <div style="width:100%;padding:0 0 4px;">
           <div class="contrato-prod-label">Variedades do contrato</div>
-          <div id="contratoProdutosList" class="contrato-produtos-list">
-            <div class="contrato-produto-row">
-              <input type="text" name="variedades" placeholder="Ex: Ipê amarelo" required style="flex:2;">
-              <input type="number" name="quantidades" min="1" step="1" placeholder="Qtd/entrega" required style="flex:1;min-width:90px;max-width:120px;">
-              <input type="number" name="lucrosMuda" min="0" step="0.01" placeholder="💚 Lucro/muda" style="flex:1;min-width:90px;max-width:130px;">
-            </div>
-          </div>
-          <button type="button" id="btnAddProdutoContrato" class="btn secondary" style="font-size:12px;padding:5px 12px;margin-top:2px;">+ Variedade</button>
+          <div id="contratoSequenciasList"></div>
+          <button type="button" id="btnAddSequencia" class="btn secondary" style="font-size:12px;padding:5px 14px;margin-top:4px;">+ Sequência</button>
         </div>
         <div class="field" style="max-width:140px;"><label>Frequência</label>
           <select name="frequencia">
@@ -1094,7 +1109,7 @@
           </select>
         </div>
         <div class="field" style="max-width:150px;"><label>Data de início</label><input type="date" name="dataInicio" required></div>
-        <div class="field" style="max-width:180px;"><label>Preço por entrega (R$)</label><input type="number" name="precoEntrega" min="0" step="0.01" placeholder="R$ recebido"></div>
+        <div class="field" style="max-width:180px;"><label>Preço por entrega (R$)</label><input type="text" inputmode="decimal" name="precoEntrega" placeholder="Ex: 2.241,50" autocomplete="off"></div>
         <div style="width:100%;padding:0 0 4px;">
           <div class="contrato-prod-label">Custos por entrega (opcional)</div>
           <div id="contratoCustosList" class="contrato-produtos-list">
@@ -1244,7 +1259,7 @@
   <!-- MODAL CADASTRO — fora da section para sobrepor tudo -->
   <div id="cliModal" style="display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;">
     <!-- Backdrop com blur -->
-    <div onclick="_cliFecharModal()" style="position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);"></div>
+    <div style="position:absolute;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);"></div>
     <!-- Painel -->
     <div style="position:relative;background:#fff;border-radius:24px;width:100%;max-width:620px;margin:20px;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.28);display:flex;flex-direction:column;">
       <!-- Header colorido -->
@@ -1516,9 +1531,67 @@ function carregarEstado(){
 }
 let currentTab = 'dashboard';
 
+// ── Proteção de dados: rotação de backups automáticos ──
+const _BKP_SLOTS = 5;
+function _bmRotateBackup(){
+  try{
+    const cur = localStorage.getItem(STORAGE_KEY);
+    if(!cur) return;
+    // Shift: bkp_4←bkp_3←bkp_2←bkp_1←bkp_0←(atual)
+    for(let i=_BKP_SLOTS-1;i>0;i--){
+      const prev=localStorage.getItem(STORAGE_KEY+'_bkp_'+(i-1));
+      if(prev) localStorage.setItem(STORAGE_KEY+'_bkp_'+i, prev);
+      else localStorage.removeItem(STORAGE_KEY+'_bkp_'+i);
+    }
+    localStorage.setItem(STORAGE_KEY+'_bkp_0', cur);
+  }catch(e){}
+}
+function _bmBackupList(){
+  const result=[];
+  for(let i=0;i<_BKP_SLOTS;i++){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY+'_bkp_'+i);
+      if(!raw) continue;
+      const obj=JSON.parse(raw);
+      const meta=obj._meta||{};
+      result.push({
+        slot:i,
+        version:meta.version||0,
+        savedAt:meta.savedAt||null,
+        nEnvios:(obj.envios||[]).length,
+        nEstoque:(obj.estoque||[]).length,
+        nClientes:(obj.clientesCad||obj.clientes||[]).length,
+        nContratos:(obj.contratos||[]).length,
+        raw
+      });
+    }catch(e){}
+  }
+  return result;
+}
+function _bmRestoreBackup(slot){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY+'_bkp_'+slot);
+    if(!raw) return false;
+    const obj=JSON.parse(raw);
+    // Salva estado atual como backup_0 antes de restaurar
+    _bmRotateBackup();
+    Object.assign(state, obj);
+    localStorage.setItem(STORAGE_KEY, raw);
+    renderTudo();
+    toast('✅ Backup restaurado!');
+    return true;
+  }catch(e){ return false; }
+}
+
 function salvarEstado(){
+  // Versionamento: incrementa a cada save para detectar dados mais antigos
+  if(!state._meta) state._meta={};
+  state._meta.version = (state._meta.version||0) + 1;
+  state._meta.savedAt = new Date().toISOString();
+  // Rotaciona backups ANTES de sobrescrever
+  _bmRotateBackup();
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  toast('Salvo');
+  toast('Salvo ✓');
   _syncDigital();
   _syncStateToSupabase();
 }
@@ -1532,22 +1605,28 @@ async function _syncStateToSupabase(){
 
 async function _loadStateFromSupabase(){
   if(!window._sb) return;
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if(raw){
-    // Tem dados locais: sincroniza para a nuvem em background
-    _syncStateToSupabase();
-    return;
-  }
   try{
     const {data, error} = await window._sb.from('app_state').select('state_json').eq('id','main').single();
-    if(data && data.state_json){
-      const loaded = JSON.parse(data.state_json);
-      Object.assign(state, loaded);
+    if(!data || !data.state_json) {
+      // Sem dados na nuvem: sincroniza local para a nuvem
+      _syncStateToSupabase();
+      return;
+    }
+    const cloud = JSON.parse(data.state_json);
+    const cloudVer = cloud?._meta?.version || 0;
+    const localVer = state?._meta?.version || 0;
+    if(cloudVer > localVer){
+      // Nuvem é mais recente: carrega (guarda local como backup antes)
+      _bmRotateBackup();
+      Object.assign(state, cloud);
       localStorage.setItem(STORAGE_KEY, data.state_json);
       renderTudo();
-      toast('✅ Dados carregados da nuvem!');
+      console.log('[BM] Nuvem mais recente (v'+cloudVer+' vs local v'+localVer+') — dados atualizados.');
+    } else {
+      // Local é igual ou mais recente: sincroniza para a nuvem
+      _syncStateToSupabase();
     }
-  }catch(e){ console.warn('[BM] Erro ao carregar state:', e); }
+  }catch(e){ console.warn('[BM] Erro ao verificar nuvem:', e); }
 }
 
 // ── Supabase sync helpers ──
@@ -1561,17 +1640,26 @@ async function _gerarControlePedido(envId){
 
   // Busca cadastro completo do cliente
   let cad = null;
+  const _envCliNorm = (env.cliente||'').trim().toLowerCase();
   if(env.cliente_id){
     try{
       const {data} = await window._sb.from('clientes').select('*').eq('id',env.cliente_id).single();
-      cad = data;
+      // Valida: o cliente encontrado pelo ID deve ter nome/fantasia compatível com o do envio
+      if(data){
+        const _cadNorm  = (data.nome||'').trim().toLowerCase();
+        const _cadFant  = (data.fantasia||'').trim().toLowerCase();
+        if(_cadNorm===_envCliNorm || _cadFant===_envCliNorm || _envCliNorm.includes(_cadNorm) || _cadNorm.includes(_envCliNorm) || _envCliNorm.includes(_cadFant) || _cadFant.includes(_envCliNorm)){
+          cad = data; // cliente_id é válido e nome bate
+        }
+        // Se não bateu, ignora o cad — vai cair no fallback por nome abaixo
+      }
     }catch(e){}
   }
-  // Fallback: busca por nome no cache (para envios antigos sem cliente_id)
+  // Fallback: busca por nome no cache (para envios antigos sem cliente_id, ou quando cliente_id estava errado)
   if(!cad && env.cliente){
     try{
       const lista = await _bmCarregarClientes();
-      const nq = (env.cliente||'').trim().toLowerCase();
+      const nq = _envCliNorm;
       cad = lista.find(c=>(c.nome||'').toLowerCase()===nq||(c.fantasia||'').toLowerCase()===nq)||null;
     }catch(e){}
   }
@@ -1804,13 +1892,13 @@ async function _gerarControlePedido(envId){
     if(e.data && e.data.type === 'BAZZANI_EXT_READY') window._bmExtReady = true;
   });
 
-  // Captura imagem do controle e envia pro WhatsApp (via extensão ou clipboard)
+  // Captura imagem do controle e envia pro WhatsApp
   window._bmEnviarWppComImagem = async function(wppUrl, clienteNome){
     var iframe = document.getElementById('controleModalIframe');
     if(!iframe || !iframe.contentDocument){ window.open(wppUrl,'wpp_bazzani'); return; }
-    window._bmToast('⏳ Gerando imagem do pedido...');
+    window._bmToast('⏳ Gerando imagem...');
     try{
-      // Carrega html2canvas no iframe se não estiver
+      // Carrega html2canvas no iframe
       await new Promise(function(resolve, reject){
         if(iframe.contentWindow.html2canvas){ resolve(); return; }
         var s = iframe.contentDocument.createElement('script');
@@ -1818,47 +1906,78 @@ async function _gerarControlePedido(envId){
         s.onload = resolve; s.onerror = reject;
         iframe.contentDocument.head.appendChild(s);
       });
-      // Esconde os botões antes de capturar
+      // Esconde botões antes de capturar
       var acoes = iframe.contentDocument.querySelector('.acoes');
       var hint  = iframe.contentDocument.querySelector('.wpp-hint');
       if(acoes) acoes.style.visibility = 'hidden';
       if(hint)  hint.style.visibility  = 'hidden';
-      // Captura
       var canvas = await iframe.contentWindow.html2canvas(iframe.contentDocument.body,{
         scale:2, useCORS:true, backgroundColor:'#ffffff', logging:false
       });
-      // Reexibe botões
       if(acoes) acoes.style.visibility = '';
       if(hint)  hint.style.visibility  = '';
 
-      var imageData = canvas.toDataURL('image/png');
+      var blob = await new Promise(function(r){ canvas.toBlob(r,'image/png'); });
 
-      // Extrai phone e text da URL do WhatsApp
-      var urlObj = new URL(wppUrl);
-      var phone = urlObj.searchParams.get('phone') || '';
-      var text  = urlObj.searchParams.get('text')  || '';
+      // 1) Copia imagem para clipboard
+      var copiou = false;
+      try{
+        await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+        copiou = true;
+      } catch(e){ console.warn('clipboard falhou:',e); }
 
-      if(window._bmExtReady){
-        // ✅ Extensão instalada: joga direto na conversa
-        window.postMessage({
-          type: 'BAZZANI_WPP_SEND',
-          phone: phone,
-          text: text,
-          imageData: imageData
-        }, '*');
-        window._bmToast('📤 Enviando para o WhatsApp...');
-      } else {
-        // Fallback: copia para clipboard + abre WhatsApp
-        var blob = await new Promise(function(r){ canvas.toBlob(r,'image/png'); });
-        try{
-          await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
-        } catch(e){}
-        window.open(wppUrl,'wpp_bazzani');
-        window._bmToast('✅ Imagem copiada! Cole no WhatsApp com ⌘+V  |  💡 Instale a extensão para envio automático');
+      // 2) Se clipboard falhou, baixa a imagem automaticamente
+      if(!copiou){
+        var imageData = canvas.toDataURL('image/png');
+        var nomeArq = 'pedido-'+(clienteNome||'cliente').replace(/\s+/g,'-')+'.png';
+        var link = document.createElement('a');
+        link.href = imageData; link.download = nomeArq; link.click();
       }
+
+      // 3) Abre/reutiliza aba do WhatsApp na conversa do cliente
+      if(!window._wppWin || window._wppWin.closed){
+        window._wppWin = window.open(wppUrl, 'wpp_bazzani');
+      } else {
+        try{ window._wppWin.location.href = wppUrl; } catch(e){ window._wppWin = window.open(wppUrl,'wpp_bazzani'); }
+        window._wppWin.focus();
+      }
+
+      // 4) Mostra overlay com instrução
+      var ov = document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;';
+      ov.innerHTML='<div style="background:#fff;border-radius:20px;padding:36px 40px;text-align:center;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:inherit;">'
+        +'<div style="font-size:52px;margin-bottom:14px;">📲</div>'
+        +'<div style="font-size:19px;font-weight:900;color:#14532d;margin-bottom:10px;">Pronto!</div>'
+        +(copiou
+          ? '<div style="font-size:15px;color:#166534;font-weight:700;line-height:1.6;margin-bottom:24px;">'
+            +'Imagem copiada ✅<br>'
+            +'No WhatsApp, clique no campo de mensagem<br>'
+            +'e pressione <span style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:6px;padding:2px 10px;font-size:17px;letter-spacing:1px;">Ctrl+V</span><br>'
+            +'depois clique <b>Enviar</b>'
+            +'</div>'
+          : '<div style="font-size:14px;color:#92400e;font-weight:700;line-height:1.6;margin-bottom:24px;">'
+            +'Imagem baixada 📥<br>'
+            +'No WhatsApp, clique em 📎<br>'
+            +'e selecione o arquivo baixado'
+            +'</div>'
+        )
+        +'<button id="_bmOvIrWpp" style="width:100%;padding:14px;background:#25D366;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;margin-bottom:10px;">Ir para WhatsApp →</button>'
+        +'<button id="_bmOvFechar" style="width:100%;padding:10px;background:#f3f4f6;color:#374151;border:none;border-radius:12px;font-size:14px;cursor:pointer;font-family:inherit;">Fechar</button>'
+        +'</div>';
+      document.body.appendChild(ov);
+      document.getElementById('_bmOvIrWpp').addEventListener('click',function(){
+        window.open(wppUrl,'wpp_bazzani');
+        document.body.removeChild(ov);
+      });
+      document.getElementById('_bmOvFechar').addEventListener('click',function(){
+        document.body.removeChild(ov);
+      });
+      ov.addEventListener('click',function(e){ if(e.target===ov) document.body.removeChild(ov); });
+
     } catch(e){
       console.error('_bmEnviarWppComImagem:',e);
       window.open(wppUrl,'wpp_bazzani');
+      window._bmToast('⚠️ Erro ao gerar imagem.');
     }
   };
   if(!_modal){
@@ -2102,6 +2221,16 @@ function _bmTogglePrivacy(){
 })();
 function fmtDate(d){ return d ? new Date(d+'T00:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}) : '—'; }
 function parseNum(s){ return Number(String(s).replace(/\./g,'').replace(',','.').replace(/[^\d.-]/g,''))||0; }
+// Parseia valor monetário/decimal aceitando tanto "0,92" (BR) quanto "0.92" (ponto decimal)
+function parseMuda(s){
+  s = String(s||'').trim();
+  if(!s) return 0;
+  if(s.includes(',')) return Number(s.replace(/\./g,'').replace(',','.')) || 0;
+  // Sem vírgula: ponto é decimal (ex: "0.92" armazenado pelo JS)
+  return Number(s) || 0;
+}
+// Formata número para exibição nos inputs com vírgula decimal
+function fmtMuda(v){ return (v!==undefined && v!==null && v!=='' && Number(v)!==0) ? String(Number(v)).replace('.',',') : ''; }
 function fmtQtd(n){ return (Number(n)||0).toLocaleString('pt-BR'); }
 function toast(msg){
   const t = document.getElementById('toast');
@@ -2109,6 +2238,29 @@ function toast(msg){
   t.classList.add('show');
   clearTimeout(window._toastTimer);
   window._toastTimer = setTimeout(()=>t.classList.remove('show'), 1200);
+}
+
+// ── Som de notificação de novo pedido ──
+function _bmSomPedido(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    // Toca 3 "pings" em sequência — igual som de mensagem chegando
+    const notas = [880, 1100, 1320];
+    notas.forEach((freq, i)=>{
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t0 = ctx.currentTime + i * 0.18;
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(0.4, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.22);
+      osc.start(t0);
+      osc.stop(t0 + 0.22);
+    });
+  }catch(e){ console.warn('[Som] Não foi possível tocar notificação:', e.message); }
 }
 
 // ---------- Navegação ----------
@@ -2378,10 +2530,16 @@ document.getElementById('formEstoque').addEventListener('submit', e=>{
     entregas = calcularEntregas(qtdTotal, qtdPorLote, frequencia, dataPrimeira);
   }
   const _cliInpEst = document.querySelector('#formEstoque [name="cliente"]');
+  const _cliEstNome = (f.cliente.value||'').trim();
+  const _cliEstId = (() => {
+    const id = _cliInpEst?.dataset?.clienteId;
+    const nome = (_cliInpEst?.dataset?.clienteIdNome||'').trim().toLowerCase();
+    return (id && nome && nome===_cliEstNome.toLowerCase()) ? id : null;
+  })();
   state.estoque.push({
     id: uid(),
-    cliente: f.cliente.value,
-    cliente_id: _cliInpEst?.dataset?.clienteId || null,
+    cliente: _cliEstNome,
+    cliente_id: _cliEstId,
     produto: f.produto.value,
     cor: (f.cor?.value||'').trim(),
     quantidadeTotal: qtdTotal,
@@ -2933,8 +3091,19 @@ document.getElementById('painelProgramacoes').addEventListener('submit', e=>{
     prog.frequencia !== novosDados.frequencia ||
     prog.dataPrimeira !== novosDados.dataPrimeira;
   const _cliInpEdit = f.querySelector('[name="cliente"]');
-  prog.cliente = f.cliente.value;
-  prog.cliente_id = _cliInpEdit?.dataset?.clienteId || prog.cliente_id || null;
+  const _cliEditNome    = (f.cliente.value||'').trim();
+  const _cliEditNomeAnt = (prog.cliente||'').trim().toLowerCase(); // nome ANTES de salvar
+  const _cliEditId      = _cliInpEdit?.dataset?.clienteId;
+  const _cliEditIdNome  = (_cliInpEdit?.dataset?.clienteIdNome||'').trim().toLowerCase();
+  prog.cliente = _cliEditNome;
+  // Só usa o clienteId do dropdown se o nome ainda bate; senão preserva o anterior (nome não mudou) ou limpa (nome mudou)
+  if(_cliEditId && _cliEditIdNome && _cliEditIdNome === _cliEditNome.toLowerCase()){
+    prog.cliente_id = _cliEditId; // dropdown foi usado e nome bate
+  } else if(_cliEditNome.toLowerCase() === _cliEditNomeAnt){
+    prog.cliente_id = prog.cliente_id || null; // nome não mudou → preserva o id antigo
+  } else {
+    prog.cliente_id = null; // nome mudou sem nova seleção → limpa para evitar mismatch
+  }
   prog.produto = f.produto.value;
   prog.cor = (f.cor?.value||'').trim();
   prog.precoUnitario = Number(f.precoUnitario.value)||0;
@@ -3083,9 +3252,21 @@ function addMeses(dataStr, meses){
   d.setMonth(d.getMonth() + meses);
   return d.toISOString().slice(0,10);
 }
+function getSequenciasContrato(c){
+  if(c.sequencias && c.sequencias.length) return c.sequencias;
+  // Backward compat: single sequence from old produtos
+  const prods = (c.produtos && c.produtos.length) ? c.produtos
+    : (c.variedade ? [{variedade:c.variedade, quantidade:Number(c.quantidade)||0}] : []);
+  return [{produtos: prods}];
+}
 function getProdutosContrato(c){
-  if(c.produtos && c.produtos.length) return c.produtos;
-  return [{variedade: c.variedade||'', quantidade: Number(c.quantidade)||0}];
+  // Returns products of first sequence (for backward compat of display/stats)
+  const seqs = getSequenciasContrato(c);
+  return seqs[0]?.produtos || [];
+}
+function getAllProdutosContrato(c){
+  // Returns all products from all sequences (flattened)
+  return getSequenciasContrato(c).flatMap(s=>s.produtos||[]);
 }
 function contratoStatus(c){
   const hoje = new Date(); hoje.setHours(0,0,0,0);
@@ -3113,6 +3294,11 @@ function getCustosContrato(c){
   return [];
 }
 function totalCustoContrato(c){
+  // Se produtos têm custoCusto por muda, usa isso
+  const prods = getProdutosContrato(c);
+  const custoPorProd = prods.reduce((s,p)=>(Number(p.custoCusto)||0)*(Number(p.quantidade)||0)+s, 0);
+  if(custoPorProd > 0) return custoPorProd;
+  // Fallback: custos avulsos (formato antigo)
   return getCustosContrato(c).reduce((s,x)=>s+(Number(x.valor)||0),0);
 }
 function criarCustoRow(lista, nome='', valor=''){
@@ -3136,27 +3322,50 @@ function totalEntregasContrato(c){
 }
 function gerarProgramacaoDeContrato(c){
   if(!state.estoque) state.estoque=[];
-  const prods = getProdutosContrato(c);
+  const seqs = getSequenciasContrato(c);
   const freq  = c.frequencia;
   const dur   = c.duracao;
-  if(!['semanal','quinzenal','mensal'].includes(freq)||!c.dataInicio||!prods.length) return 0;
-  const totalEntregas = totalEntregasContrato(c);
+  if(!['semanal','quinzenal','mensal'].includes(freq)||!c.dataInicio||!seqs.length) return 0;
+  const totalEnt = totalEntregasContrato(c);
+  const numSeqs  = seqs.length;
+  // Período em dias por entrega
+  const diasPorEnt = freq==='semanal'?7:freq==='mensal'?30:14;
   let criados = 0;
-  prods.forEach(prod=>{
-    const qtdPorLote = Number(prod.quantidade)||0;
-    if(!qtdPorLote) return;
-    const qtdTotal = qtdPorLote * totalEntregas;
-    state.estoque.push({
-      id:uid(), contratoId:c.id,
-      cliente:c.cliente, produto:prod.variedade,
-      frequencia:freq, dataPrimeira:c.dataInicio,
-      quantidadeTotal:qtdTotal, quantidadePorLote:qtdPorLote,
-      precoUnitario:0, canal:c.canal||'organico',
-      observacao:'Contrato '+(dur==='semestral'?'semestral':'anual'),
-      status:'ativa',
-      entregas: calcularEntregas(qtdTotal, qtdPorLote, freq, c.dataInicio)
+  seqs.forEach((seq, seqIdx)=>{
+    const prods = seq.produtos || [];
+    if(!prods.length) return;
+    // Datas das entregas desta sequência (delivery 0-indexed)
+    const entregasDestaSeq = [];
+    for(let di=seqIdx; di<totalEnt; di+=numSeqs){
+      const d = new Date(c.dataInicio+'T00:00:00');
+      d.setDate(d.getDate() + di*diasPorEnt);
+      entregasDestaSeq.push({numero: di+1, data: d.toISOString().slice(0,10)});
+    }
+    if(!entregasDestaSeq.length) return;
+    const dataPrimSeq = entregasDestaSeq[0].data;
+    prods.forEach(prod=>{
+      const qtdPorLote = Number(prod.quantidade)||0;
+      if(!qtdPorLote) return;
+      const entregas = entregasDestaSeq.map(e=>({
+        id:uid(), numero:e.numero, data:e.data,
+        quantidade:qtdPorLote, entregue:false
+      }));
+      const sufixoSeq = numSeqs>1 ? ` (Seq ${seqIdx+1}/${numSeqs})` : '';
+      state.estoque.push({
+        id:uid(), contratoId:c.id,
+        cliente:c.cliente,
+        produto:prod.variedade + sufixoSeq,
+        frequencia:freq,
+        dataPrimeira:dataPrimSeq,
+        quantidadeTotal:qtdPorLote*entregasDestaSeq.length,
+        quantidadePorLote:qtdPorLote,
+        precoUnitario:0, canal:c.canal||'organico',
+        observacao:'Contrato '+(dur==='semestral'?'semestral':'anual'),
+        status:'ativa',
+        entregas
+      });
+      criados++;
     });
-    criados++;
   });
   return criados;
 }
@@ -3233,16 +3442,34 @@ function renderContratos(){
             <div class="field"><label>Cliente</label><input type="text" name="cliente" value="${c.cliente}" required autocomplete="new-password" data-cli-ac="1"></div>
             <div style="width:100%;padding:0 0 4px;">
               <div class="contrato-prod-label">Variedades do contrato</div>
-              <div class="contrato-produtos-list" id="editProdList_${c.id}">
-                ${getProdutosContrato(c).map((p,i)=>`
-                <div class="contrato-produto-row">
-                  <input type="text" name="variedades" placeholder="Ex: Ipê amarelo" value="${p.variedade}" required style="flex:2;">
-                  <input type="number" name="quantidades" min="1" step="1" placeholder="Qtd/entrega" value="${p.quantidade||''}" required style="flex:1;min-width:90px;max-width:120px;">
-                  <input type="number" name="lucrosMuda" min="0" step="0.01" placeholder="💚 Lucro/muda" value="${p.lucroMuda||''}" style="flex:1;min-width:90px;max-width:130px;">
-                  <button type="button" class="btn danger contrato-prod-rem" style="padding:5px 10px;font-size:13px;" ${i===0&&getProdutosContrato(c).length===1?'style="visibility:hidden"':''}>−</button>
+              <div id="editSeqList_${c.id}">
+                ${getSequenciasContrato(c).map((seq,si)=>`
+                <div class="seq-group" data-seq-idx="${si}">
+                  <div class="seq-group-header">
+                    <span class="seq-titulo">📦 Sequência ${si+1}</span>
+                    ${si>0?`<button type="button" class="seq-rem-btn" data-remseq-edit="${c.id}">× Remover</button>`:''}
+                  </div>
+                  <div class="seq-col-headers">
+                    <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;">Variedade</span>
+                    <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;">Qtd</span>
+                    <span style="font-size:10px;font-weight:700;color:#166534;text-transform:uppercase;">💵 Preço</span>
+                    <span style="font-size:10px;font-weight:700;color:#92400e;text-transform:uppercase;">💰 Custo</span>
+                    <span></span>
+                  </div>
+                  <div class="contrato-produtos-list seq-prod-list" id="editProdList_${c.id}_${si}">
+                    ${(seq.produtos||[]).map((p)=>`
+                    <div class="contrato-produto-row">
+                      <input type="text" name="variedades" placeholder="Ex: Lisianthus" value="${p.variedade}" required>
+                      <input type="number" name="quantidades" min="1" step="1" placeholder="0" value="${p.quantidade||''}" required>
+                      <input type="text" inputmode="decimal" name="precosMuda" placeholder="0,92" value="${fmtMuda(p.precoVenda)}" autocomplete="off">
+                      <input type="text" inputmode="decimal" name="custosMuda" placeholder="0,70" value="${fmtMuda(p.custoCusto)}" autocomplete="off">
+                      <button type="button" class="btn danger contrato-prod-rem" style="padding:4px 8px;font-size:13px;">−</button>
+                    </div>`).join('')}
+                  </div>
+                  <button type="button" class="btn secondary" data-addprod-edit="${c.id}" data-addprod-seqidx="${si}" style="font-size:12px;padding:5px 12px;margin-top:2px;">+ Variedade</button>
                 </div>`).join('')}
               </div>
-              <button type="button" class="btn secondary" data-addprod="${c.id}" style="font-size:12px;padding:5px 12px;margin-top:2px;">+ Variedade</button>
+              <button type="button" class="btn secondary" data-addseq-edit="${c.id}" style="font-size:12px;padding:5px 14px;margin-top:4px;">+ Sequência</button>
             </div>
             <div class="field" style="max-width:140px;"><label>Frequência</label>
               <select name="frequencia">
@@ -3258,7 +3485,7 @@ function renderContratos(){
               </select>
             </div>
             <div class="field" style="max-width:150px;"><label>Data de início</label><input type="date" name="dataInicio" value="${c.dataInicio}" required></div>
-            <div class="field" style="max-width:180px;"><label>Preço por entrega (R$)</label><input type="number" name="precoEntrega" min="0" step="0.01" value="${c.precoEntrega||0}"></div>
+            <div class="field" style="max-width:180px;"><label>Preço por entrega (R$)</label><input type="text" inputmode="decimal" name="precoEntrega" value="${fmtMuda(c.precoEntrega)}" autocomplete="off"></div>
             <div style="width:100%;padding:0 0 4px;">
               <div class="contrato-prod-label">Custos por entrega (opcional)</div>
               <div id="editCustoList_${c.id}" class="contrato-produtos-list">
@@ -3298,19 +3525,20 @@ function renderContratos(){
     const corBarra = pct >= 90 ? 'vermelho' : pct >= 70 ? 'amarelo' : 'verde';
     const totalEntregas = totalEntregasContrato(c);
     const vencendo = status==='renovacao';
-    const preco = Number(c.precoEntrega)||0;
     const custo = totalCustoContrato(c);
     const totalQtdContrato = getProdutosContrato(c).reduce((s,p)=>s+(Number(p.quantidade)||0),0);
-    // Lucro: soma p.lucroMuda*p.quantidade por variedade; fallback para c.lucroMuda global (contratos antigos); fallback para preço-custo
-    const lucroPerProd = getProdutosContrato(c).reduce((t,p)=>t+(Number(p.lucroMuda)||0)*(Number(p.quantidade)||0),0);
-    const lucroEntrega = lucroPerProd > 0
-      ? lucroPerProd
-      : (c.lucroMuda > 0)
-        ? (Number(c.lucroMuda) * totalQtdContrato)
-        : (preco - custo);
+    // Lucro por entrega: prefere precoVenda-custoCusto por produto, depois lucroMuda, depois preço-custo
+    const lucroNovoPorProd = getProdutosContrato(c).reduce((t,p)=>{
+      if((Number(p.precoVenda)||0)>0||(Number(p.custoCusto)||0)>0)
+        return t+((Number(p.precoVenda)||0)-(Number(p.custoCusto)||0))*(Number(p.quantidade)||0);
+      return t+(Number(p.lucroMuda)||0)*(Number(p.quantidade)||0);
+    },0);
+    // precoEntrega = soma(precoVenda*qtd) se disponível
+    const precoAutoCalc = getProdutosContrato(c).reduce((s,p)=>(Number(p.precoVenda)||0)*(Number(p.quantidade)||0)+s,0);
+    const preco = precoAutoCalc > 0 ? precoAutoCalc : (Number(c.precoEntrega)||0);
+    const lucroEntrega = lucroNovoPorProd > 0 ? lucroNovoPorProd : (preco - custo);
     const brutoAnual = preco * totalEntregas;
     const lucroAnual = lucroEntrega * totalEntregas;
-    const custoAnual = brutoAnual - lucroAnual;
     const margem = brutoAnual > 0 ? Math.round((lucroAnual/brutoAnual)*100) : 0;
     const valorSemana = c.frequencia==='semanal' ? preco : c.frequencia==='mensal' ? preco/4 : preco/2;
     const temFinanceiro = preco > 0;
@@ -3324,7 +3552,7 @@ function renderContratos(){
       <div class="contrato-header">
         <div class="contrato-header-left">
           <div class="contrato-nome">${c.cliente}</div>
-          <div class="contrato-variedade">${getProdutosContrato(c).map(p=>p.variedade).join(' · ')}</div>
+          <div class="contrato-variedade">${getAllProdutosContrato(c).map(p=>p.variedade).join(' · ')}</div>
         </div>
         <div class="contrato-header-badges">
           <span class="cbadge cbadge-${c.frequencia}">${c.frequencia==='semanal'?'Semanal':c.frequencia==='mensal'?'Mensal':'Quinzenal'}</span>
@@ -3333,10 +3561,26 @@ function renderContratos(){
           ${c.canal==='digital'
             ? `<span class="cbadge" style="background:#1A3A5C;color:#6BAADC;">Digital</span>`
             : `<span class="cbadge" style="background:#1C3320;color:#5A9E6F;">Orgânico</span>`}
+          ${(getSequenciasContrato(c).length>1)?`<span class="cbadge" style="background:#2D1B4E;color:#C084FC;">${getSequenciasContrato(c).length} sequências</span>`:''}
         </div>
       </div>
       <div class="contrato-body">
-        ${(()=>{const prods=getProdutosContrato(c); return prods.length>0?`<div class="contrato-prods-grid">${prods.map(p=>`<div class="contrato-prod-item"><span class="contrato-prod-nome">${p.variedade}</span><span class="contrato-prod-qtd">${Number(p.quantidade||0).toLocaleString('pt-BR')} mud/entrega${Number(p.lucroMuda)>0?` · <span style="color:#4ade80;font-weight:700;">${brl(Number(p.lucroMuda))}/muda</span>`:''}</span></div>`).join('')}</div>`:''})()}
+        ${(()=>{
+          const seqs = getSequenciasContrato(c);
+          const numSeqs = seqs.length;
+          if(numSeqs>1){
+            // Compact: one line per sequence
+            return `<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">${seqs.map((seq,si)=>{
+              const ptns = seq.produtos||[];
+              const entsNums=[];
+              for(let di=si;di<totalEntregas;di+=numSeqs) entsNums.push(di+1);
+              const nomes = ptns.map(p=>`<span style="font-weight:600;">${p.variedade}</span> ×${Number(p.quantidade||0).toLocaleString('pt-BR')}`).join(' · ');
+              return `<div style="font-size:12px;color:var(--cinza);"><span style="font-weight:800;color:var(--dourado);font-size:11px;">SEQ ${si+1}</span> <span style="font-size:10px;color:#9CA3AF;">(ent. ${entsNums.slice(0,3).join(',')}${entsNums.length>3?'…':''})</span> ${nomes}</div>`;
+            }).join('')}</div>`;
+          }
+          const prods=getProdutosContrato(c);
+          return prods.length>0?`<div class="contrato-prods-grid">${prods.map(p=>`<div class="contrato-prod-item"><span class="contrato-prod-nome">${p.variedade}</span><span class="contrato-prod-qtd">${Number(p.quantidade||0).toLocaleString('pt-BR')} mud/entrega${Number(p.lucroMuda)>0?` · <span style="color:#4ade80;font-weight:700;">${brl(Number(p.lucroMuda))}/muda</span>`:''}</span></div>`).join('')}</div>`:''
+        })()}
         <div class="contrato-grid">
           <div>
             <div class="cinfo-label">Qtd total / entrega</div>
@@ -3366,6 +3610,28 @@ function renderContratos(){
         ${temFinanceiro ? `
         <div class="contrato-fin">
           <div class="contrato-fin-title">💰 Financeiro do contrato</div>
+          ${(()=>{
+            const seqs = getSequenciasContrato(c);
+            const numSeqs = seqs.length;
+            const renderSeqRow = (prods, label) => {
+              const temCusto = prods.some(p=>p.custoCusto>0||p.precoVenda>0);
+              if(!temCusto) return '';
+              return `${label?`<div style="font-size:10px;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px;">${label}</div>`:''}
+${prods.map(p=>{
+  const lMuda=(p.precoVenda||0)-(p.custoCusto||0);
+  const lTotal=lMuda*(p.quantidade||0);
+  return `<div style="display:grid;grid-template-columns:1fr auto auto auto;gap:6px 14px;align-items:center;background:rgba(255,255,255,.07);border-radius:7px;padding:7px 10px;margin-bottom:3px;">
+<span style="font-size:12px;font-weight:700;color:#fff;">${p.variedade} <span style="font-size:10px;color:rgba(255,255,255,.45);font-weight:400;">×${(p.quantidade||0).toLocaleString('pt-BR')}</span></span>
+<div style="text-align:right;font-size:11px;"><div style="color:rgba(255,255,255,.4);">Custo</div><div style="color:#fca5a5;font-weight:700;">${brl(p.custoCusto||0)}</div></div>
+<div style="text-align:right;font-size:11px;"><div style="color:rgba(255,255,255,.4);">Preço</div><div style="color:#86efac;font-weight:700;">${brl(p.precoVenda||0)}</div></div>
+<div style="text-align:right;font-size:11px;"><div style="color:rgba(255,255,255,.4);">Lucro</div><div style="color:#fde68a;font-weight:800;">${brl(lTotal)}</div></div>
+</div>`;}).join('')}`;
+            };
+            const rows = numSeqs>1
+              ? seqs.map((s,si)=>renderSeqRow(s.produtos||[],`Sequência ${si+1}`)).filter(Boolean).join('')
+              : renderSeqRow(getProdutosContrato(c),'');
+            return rows ? `<div style="margin-bottom:12px;">${rows}</div>` : '';
+          })()}
           <div class="contrato-fin-grid">
             <div><div class="cfin-label">Preço/entrega</div><div class="cfin-valor verde">${brl(preco)}</div></div>
             <div>
@@ -3376,7 +3642,6 @@ function renderContratos(){
             <div>
               <div class="cfin-label">Lucro/entrega</div>
               <div class="cfin-valor dourado">${brl(lucroEntrega)}</div>
-              ${lucroPerProd>0?`<div style="font-size:10px;color:rgba(255,255,255,.45);margin-top:3px;">${getProdutosContrato(c).filter(p=>Number(p.lucroMuda)>0).map(p=>`${p.variedade}: ${brl(Number(p.lucroMuda))}/muda`).join(' · ')}</div>`:''}
             </div>
             <div><div class="cfin-label">Valor/semana</div><div class="cfin-valor verde">${brl(valorSemana)}</div></div>
             <div><div class="cfin-label">Margem</div><div class="cfin-valor dourado">${margem}%</div></div>
@@ -3415,26 +3680,77 @@ function renderContratos(){
     cont.appendChild(card);
   });
 }
-function criarProdutoRow(lista, variedade='', quantidade='', lucroMuda=''){
+function criarProdutoRow(lista, variedade='', quantidade='', custoCusto='', precoVenda=''){
   const row = document.createElement('div');
   row.className = 'contrato-produto-row';
-  row.innerHTML = `<input type="text" name="variedades" placeholder="Ex: Ipê amarelo" value="${variedade}" required style="flex:2;">
-    <input type="number" name="quantidades" min="1" step="1" placeholder="Qtd/entrega" value="${quantidade}" required style="flex:1;min-width:90px;max-width:120px;">
-    <input type="number" name="lucrosMuda" min="0" step="0.01" placeholder="💚 Lucro/muda" value="${lucroMuda}" style="flex:1;min-width:90px;max-width:130px;">
-    <button type="button" class="btn danger contrato-prod-rem" style="padding:5px 10px;font-size:13px;">−</button>`;
+  row.innerHTML = `
+    <input type="text" name="variedades" placeholder="Ex: Lisianthus" value="${variedade}" required>
+    <input type="number" name="quantidades" min="1" step="1" placeholder="0" value="${quantidade}" required>
+    <input type="text" inputmode="decimal" name="precosMuda" placeholder="0,92" value="${precoVenda}" autocomplete="off">
+    <input type="text" inputmode="decimal" name="custosMuda" placeholder="0,70" value="${custoCusto}" autocomplete="off">
+    <button type="button" class="btn danger contrato-prod-rem" style="padding:4px 8px;font-size:13px;">−</button>`;
   row.querySelector('.contrato-prod-rem').addEventListener('click',()=>{ if(lista.children.length>1) row.remove(); });
   lista.appendChild(row);
 }
-document.getElementById('btnAddProdutoContrato').addEventListener('click',()=>{
-  criarProdutoRow(document.getElementById('contratoProdutosList'));
+
+function criarSequenciaGroup(container, seqIdx, prods){
+  const group = document.createElement('div');
+  group.className = 'seq-group';
+  group.dataset.seqIdx = seqIdx;
+  group.innerHTML = `
+    <div class="seq-group-header">
+      <span class="seq-titulo">📦 Sequência ${seqIdx+1}</span>
+      ${seqIdx>0?`<button type="button" class="seq-rem-btn">× Remover</button>`:''}
+    </div>
+    <div class="seq-col-headers">
+      <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;">Variedade</span>
+      <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;">Qtd</span>
+      <span style="font-size:10px;font-weight:700;color:#166534;text-transform:uppercase;">💵 Preço</span>
+      <span style="font-size:10px;font-weight:700;color:#92400e;text-transform:uppercase;">💰 Custo</span>
+      <span></span>
+    </div>
+    <div class="contrato-produtos-list seq-prod-list"></div>
+    <button type="button" class="btn secondary seq-add-prod" style="font-size:12px;padding:5px 12px;margin-top:2px;">+ Variedade</button>`;
+  if(seqIdx>0){
+    group.querySelector('.seq-rem-btn').addEventListener('click',()=>{
+      if(container.querySelectorAll('.seq-group').length>1){
+        group.remove();
+        // Update sequence titles
+        container.querySelectorAll('.seq-group').forEach((g,i)=>{
+          g.querySelector('.seq-titulo').textContent='📦 Sequência '+(i+1);
+        });
+      }
+    });
+  }
+  const prodList = group.querySelector('.seq-prod-list');
+  if(prods && prods.length){
+    prods.forEach(p=>criarProdutoRow(prodList, p.variedade, p.quantidade, p.custoCusto, p.precoVenda));
+  } else {
+    criarProdutoRow(prodList);
+  }
+  group.querySelector('.seq-add-prod').addEventListener('click',()=>criarProdutoRow(prodList));
+  container.appendChild(group);
+}
+
+// Inicializar form de criação com Sequência 1
+(function(){
+  const sl = document.getElementById('contratoSequenciasList');
+  if(sl) criarSequenciaGroup(sl, 0);
+})();
+
+document.getElementById('btnAddSequencia').addEventListener('click',()=>{
+  const sl = document.getElementById('contratoSequenciasList');
+  const idx = sl.querySelectorAll('.seq-group').length;
+  criarSequenciaGroup(sl, idx);
 });
+
 document.getElementById('btnAddCustoContrato').addEventListener('click',()=>{
   const lista = document.getElementById('contratoCustosList');
   criarCustoRow(lista);
-  // torna os botões − visíveis quando há mais de 1 linha
   lista.querySelectorAll('.contrato-custo-rem').forEach(b=>b.style.visibility='');
 });
-// delegated: add/remove custo rows in edit forms + add product rows
+
+// delegated: add/remove custo rows in edit forms + add product/sequence rows
 document.getElementById('listaContratos').addEventListener('click', e=>{
   // add custo row in edit forms
   const addCustoId = e.target.dataset.addcusto;
@@ -3443,22 +3759,66 @@ document.getElementById('listaContratos').addEventListener('click', e=>{
     if(lista){ criarCustoRow(lista); lista.querySelectorAll('.contrato-custo-rem').forEach(b=>b.style.visibility=''); }
     return;
   }
-  // remove custo row (delegated for edit form — rows created by innerHTML)
+  // remove custo row
   if(e.target.classList.contains('contrato-custo-rem')){
     const row = e.target.closest('.contrato-custo-row');
     const lista = row && row.parentElement;
     if(lista && lista.children.length > 1) row.remove();
     return;
   }
-  const addId = e.target.dataset.addprod;
-  if(addId){
-    const lista = document.getElementById('editProdList_'+addId);
+  // add product row in edit form (new data-addprod-edit)
+  const addProdEditId = e.target.dataset.addprodEdit;
+  if(addProdEditId){
+    const seqIdx = Number(e.target.dataset.addprodSeqidx||0);
+    const lista = document.getElementById(`editProdList_${addProdEditId}_${seqIdx}`);
     if(lista) criarProdutoRow(lista);
     return;
   }
+  // remove product row
   if(e.target.classList.contains('contrato-prod-rem')){
     const lista = e.target.closest('.contrato-produtos-list');
     if(lista && lista.children.length > 1) e.target.closest('.contrato-produto-row').remove();
+    return;
+  }
+  // remove sequence in edit form
+  const remSeqEditId = e.target.dataset.remseqEdit;
+  if(remSeqEditId){
+    const container = document.getElementById('editSeqList_'+remSeqEditId);
+    const group = e.target.closest('.seq-group');
+    if(container && group && container.querySelectorAll('.seq-group').length>1){
+      group.remove();
+      container.querySelectorAll('.seq-group').forEach((g,i)=>{
+        const tit = g.querySelector('.seq-titulo');
+        if(tit) tit.textContent='📦 Sequência '+(i+1);
+      });
+    }
+    return;
+  }
+  // add sequence in edit form
+  const addSeqEditId = e.target.dataset.addseqEdit;
+  if(addSeqEditId){
+    const container = document.getElementById('editSeqList_'+addSeqEditId);
+    if(!container) return;
+    const idx = container.querySelectorAll('.seq-group').length;
+    const group = document.createElement('div');
+    group.className='seq-group'; group.dataset.seqIdx=idx;
+    group.innerHTML=`
+      <div class="seq-group-header">
+        <span class="seq-titulo">📦 Sequência ${idx+1}</span>
+        <button type="button" class="seq-rem-btn" data-remseq-edit="${addSeqEditId}">× Remover</button>
+      </div>
+      <div class="seq-col-headers">
+        <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;">Variedade</span>
+        <span style="font-size:10px;font-weight:700;color:#6b7280;text-transform:uppercase;">Qtd</span>
+        <span style="font-size:10px;font-weight:700;color:#166534;text-transform:uppercase;">💵 Preço</span>
+        <span style="font-size:10px;font-weight:700;color:#92400e;text-transform:uppercase;">💰 Custo</span>
+        <span></span>
+      </div>
+      <div class="contrato-produtos-list seq-prod-list" id="editProdList_${addSeqEditId}_${idx}"></div>
+      <button type="button" class="btn secondary" data-addprod-edit="${addSeqEditId}" data-addprod-seqidx="${idx}" style="font-size:12px;padding:5px 12px;margin-top:2px;">+ Variedade</button>`;
+    const prodList = group.querySelector('.seq-prod-list');
+    criarProdutoRow(prodList);
+    container.appendChild(group);
     return;
   }
 });
@@ -3467,10 +3827,23 @@ document.getElementById('formContratos').addEventListener('submit', e=>{
   const duracao = f.duracao.value;
   const dataInicio = f.dataInicio.value;
   const dataFim = addMeses(dataInicio, duracao==='semestral'?6:12);
-  const vars = Array.from(f.querySelectorAll('[name=variedades]')).map(i=>i.value.trim()).filter(Boolean);
-  const qtds = Array.from(f.querySelectorAll('[name=quantidades]')).map(i=>Number(i.value)||0);
-  const lucros = Array.from(f.querySelectorAll('[name=lucrosMuda]')).map(i=>Number(i.value)||0);
-  const produtos = vars.map((v,i)=>({variedade:v, quantidade:qtds[i]||0, lucroMuda:lucros[i]||0}));
+  // Parse sequences
+  const seqListEl = document.getElementById('contratoSequenciasList');
+  const seqGroups = seqListEl ? Array.from(seqListEl.querySelectorAll('.seq-group')) : [];
+  const sequencias = seqGroups.map(sg=>{
+    const vars  = Array.from(sg.querySelectorAll('[name=variedades]')).map(i=>i.value.trim()).filter(Boolean);
+    const qtds  = Array.from(sg.querySelectorAll('[name=quantidades]')).map(i=>Number(i.value)||0);
+    const custosMuda = Array.from(sg.querySelectorAll('[name=custosMuda]')).map(i=>parseMuda(i.value));
+    const precosMuda = Array.from(sg.querySelectorAll('[name=precosMuda]')).map(i=>parseMuda(i.value));
+    const produtos = vars.map((v,i)=>({variedade:v, quantidade:qtds[i]||0, custoCusto:custosMuda[i]||0, precoVenda:precosMuda[i]||0, lucroMuda:(precosMuda[i]||0)-(custosMuda[i]||0)})).filter(p=>p.variedade);
+    return {produtos};
+  }).filter(s=>s.produtos.length);
+  const produtos = sequencias[0]?.produtos || []; // backward compat
+  // precoEntrega = média das sequências
+  const totalPrecoPorSeq = sequencias.reduce((s,seq)=>s+seq.produtos.reduce((t,p)=>t+(p.precoVenda*p.quantidade),0),0);
+  const precoAutoCalc = sequencias.length>0 ? totalPrecoPorSeq/sequencias.length : 0;
+  const precoManual = parseMuda(f.precoEntrega?.value);
+  const precoEntrega = precoAutoCalc > 0 ? precoAutoCalc : precoManual;
   const cNomes  = Array.from(f.querySelectorAll('[name=custoNomes]')).map(i=>i.value.trim());
   const cValores = Array.from(f.querySelectorAll('[name=custoValores]')).map(i=>Number(i.value)||0);
   const custos = cNomes.map((n,i)=>({nome:n, valor:cValores[i]})).filter(x=>x.nome);
@@ -3478,18 +3851,23 @@ document.getElementById('formContratos').addEventListener('submit', e=>{
     id: uid(),
     cliente: f.cliente.value,
     produtos,
+    sequencias,
     frequencia: f.frequencia.value,
     duracao,
     dataInicio,
     dataFim,
-    precoEntrega: Number(f.precoEntrega.value) || 0,
+    precoEntrega,
     custos,
     observacao: f.observacao.value,
     canal: f.canal.value,
     statusManual: null
   });
   autoRegistrarCliente(f.cliente.value, f.canal.value);
-  salvarEstado(); f.reset(); renderContratos();
+  salvarEstado(); f.reset();
+  // Reinitializar o form de sequências
+  const sl = document.getElementById('contratoSequenciasList');
+  if(sl){ sl.innerHTML=''; criarSequenciaGroup(sl, 0); }
+  renderContratos();
 });
 document.getElementById('contratosFiltros').addEventListener('click', e=>{
   const cf = e.target.dataset.cf; if(!cf) return;
@@ -3505,16 +3883,28 @@ document.getElementById('listaContratos').addEventListener('submit', e=>{
   if(!c) return;
   const duracao = f.duracao.value;
   const dataInicio = f.dataInicio.value;
-  c.cliente      = f.cliente.value;
-  const eVars  = Array.from(f.querySelectorAll('[name=variedades]')).map(i=>i.value.trim()).filter(Boolean);
-  const eQtds  = Array.from(f.querySelectorAll('[name=quantidades]')).map(i=>Number(i.value)||0);
-  const eLucros= Array.from(f.querySelectorAll('[name=lucrosMuda]')).map(i=>Number(i.value)||0);
-  c.produtos     = eVars.map((v,i)=>({variedade:v, quantidade:eQtds[i]||0, lucroMuda:eLucros[i]||0}));
+  c.cliente = f.cliente.value;
+  // Parse sequences from edit form
+  const seqListEl = document.getElementById('editSeqList_'+id);
+  const seqGroups = seqListEl ? Array.from(seqListEl.querySelectorAll('.seq-group')) : [];
+  c.sequencias = seqGroups.map(sg=>{
+    const vars  = Array.from(sg.querySelectorAll('[name=variedades]')).map(i=>i.value.trim()).filter(Boolean);
+    const qtds  = Array.from(sg.querySelectorAll('[name=quantidades]')).map(i=>Number(i.value)||0);
+    const custos= Array.from(sg.querySelectorAll('[name=custosMuda]')).map(i=>parseMuda(i.value));
+    const precos= Array.from(sg.querySelectorAll('[name=precosMuda]')).map(i=>parseMuda(i.value));
+    const produtos = vars.map((v,i)=>({variedade:v, quantidade:qtds[i]||0, custoCusto:custos[i]||0, precoVenda:precos[i]||0, lucroMuda:(precos[i]||0)-(custos[i]||0)})).filter(p=>p.variedade);
+    return {produtos};
+  }).filter(s=>s.produtos.length);
+  if(!c.sequencias.length) c.sequencias = [{produtos:[]}];
+  // Keep backward compat: also update produtos with Seq1
+  c.produtos = c.sequencias[0].produtos;
   c.frequencia   = f.frequencia.value;
   c.duracao      = duracao;
   c.dataInicio   = dataInicio;
   c.dataFim      = addMeses(dataInicio, duracao==='semestral'?6:12);
-  c.precoEntrega = Number(f.precoEntrega.value)||0;
+  const ePrecoAuto = getAllProdutosContrato(c).reduce((s,p)=>s+(Number(p.precoVenda||0)*Number(p.quantidade||0)),0) / (c.sequencias.length||1);
+  const ePrecoManual = parseMuda(f.precoEntrega?.value);
+  c.precoEntrega = ePrecoAuto > 0 ? ePrecoAuto : ePrecoManual;
   const eCNomes  = Array.from(f.querySelectorAll('[name=custoNomes]')).map(i=>i.value.trim());
   const eCValores= Array.from(f.querySelectorAll('[name=custoValores]')).map(i=>Number(i.value)||0);
   c.custos = eCNomes.map((n,i)=>({nome:n, valor:eCValores[i]})).filter(x=>x.nome);
@@ -4025,7 +4415,7 @@ function renderClientes(){
   const cliEditClose = document.getElementById('cliEditClose');
   const cliEditOv    = document.getElementById('cliEditOverlay');
   if(cliEditClose) cliEditClose.addEventListener('click',()=>{ cliEditOv.style.display='none'; });
-  if(cliEditOv)    cliEditOv.addEventListener('click', e=>{ if(e.target===cliEditOv) cliEditOv.style.display='none'; });
+  // cliEditOv outside-click removido — modal só fecha pelo X
 
   // — submit edição
   const formEdit = document.getElementById('formEditCliente');
@@ -4742,6 +5132,7 @@ let fornsDataFim = '';     // filtro por período: data fim
 let cliSemanaFiltro   = ''; // mantido para relatórios
 let cliDataIni = '';        // filtro por período: data início
 let cliDataFim = '';        // filtro por período: data fim
+let envioSearchQuery = '';  // busca por nome de cliente na aba envio
 
 // Retorna "YYYY-Wnn" (ISO week) para uma Date
 function isoWeekStr(date){
@@ -4834,15 +5225,23 @@ function renderEnvio(){
     const DIAS_FULL = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 
     const temFiltro = !!(cliDataIni||cliDataFim);
+    const _normSearch = s=>(s||'').trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+    const _searchQ = _normSearch(envioSearchQuery);
 
     // Helper: resolve a data efetiva de um produto (usa a do produto ou a do envio pai)
     function _dataProd(envio, prod){ return prod.dataEntrega || envio.dataEntrega || ''; }
 
     // Envios filtrados por período + canal (inclui envios onde QUALQUER produto cai no período)
+    // Quando há busca ativa, ignora filtro de datas e filtra só pelo nome
     const listaFiltrada = [...(state.envios||[])].filter(e=>{
       if(envioCanal !== 'todos' && (e.canal||'organico') !== envioCanal) return false;
+      if(_searchQ){
+        return _normSearch(e.cliente).includes(_searchQ);
+      }
       if(!cliDataIni && !cliDataFim) return true;
+      // Usa a data principal do envio para o filtro
       const d = e.dataEntrega || '';
+      if(!d) return true; // sem data: sempre inclui
       if(cliDataIni && d < cliDataIni) return false;
       if(cliDataFim && d > cliDataFim) return false;
       return true;
@@ -4856,19 +5255,26 @@ function renderEnvio(){
     (state.estoque||[]).forEach(prog=>{
       if((prog.status||'ativa')==='cancelada') return;
       if(envioCanal !== 'todos' && (prog.canal||'organico') !== envioCanal) return;
+      // Filtro por busca: se há query, filtra por nome do cliente
+      if(_searchQ && !_norm(prog.cliente).includes(_searchQ)) return;
       (prog.entregas||[]).forEach(en=>{
         if(en.entregue) return; // já entregue — não mostrar como pendente
         const d=en.data||'';
         if(!d) return;
-        if(cliDataIni && d<cliDataIni) return;
-        if(cliDataFim && d>cliDataFim) return;
+        // Quando há busca ativa, mostra todas as datas
+        if(!_searchQ){
+          if(cliDataIni && d<cliDataIni) return;
+          if(cliDataFim && d>cliDataFim) return;
+        }
         // Ocultar se já existe um envio criado para este prog+entrega (via link direto ou nome)
         // Usa TODOS os envios (não só os filtrados) para não mostrar card de novo quando envio está fora do filtro de data
         const clienteProg = _norm(prog.cliente);
         const jaTemEnvio = (state.envios||[]).some(e=>{
           // 1ª prioridade: link direto (suporte a _progId antigo e _progIds novo)
-          if(e._progId && e._progId===prog.id && (e._enIds||[]).includes(en.id)) return true;
-          if((e._progIds||[]).includes(prog.id) && (e._enIds||[]).includes(en.id)) return true;
+          // IMPORTANTE: só conta se a data do envio ainda bate com a data da entrega.
+          // Se o envio foi editado para outra data, a entrega volta a aparecer como pendente.
+          if(e._progId && e._progId===prog.id && (e._enIds||[]).includes(en.id)) return e.dataEntrega===d;
+          if((e._progIds||[]).includes(prog.id) && (e._enIds||[]).includes(en.id)) return e.dataEntrega===d;
           // 2ª prioridade: correspondência por data + cliente normalizado
           if(e.dataEntrega!==d) return false;
           if(_norm(e.cliente)!==clienteProg) return false;
@@ -4927,8 +5333,22 @@ function renderEnvio(){
       else if(env.doca)       badgesEntrega=`<span class="cli-card-badge end">🏭 ${env.doca}</span>${env.caminhoneiro?`<span class="cli-card-badge transp">👤 ${env.caminhoneiro}</span>`:''}`;
       else if(env.transportadora) badgesEntrega=`<span class="cli-card-badge transp">🚚 ${env.transportadora}</span>`;
       else if(t)              badgesEntrega=`<span class="cli-card-badge end">${t}</span>`;
-      const envPago = env.statusPagamento === 'Pago';
-      const cardBorder = envPago ? 'border:2px solid #10B981;box-shadow:0 0 0 3px rgba(16,185,129,.1),0 4px 16px rgba(16,185,129,.12);' : '';
+      const envPago    = env.statusPagamento === 'Pago';
+      const envEuRecebi = envPago;                  // Recebi do cliente (usa statusPagamento existente)
+      // Calcula status de pagamento por fornecedor (todos pago = envFornPago true)
+      let _fpMapCard = env.fornPagos || {};
+      const _fornNomesUniq = [...new Set((env.fornecedorProdutos||[]).map(f=>f.fornecedor||env.fornecedorNome||'Fornecedor').filter(Boolean))];
+      // Migração legado: se fornPago=true e fornPagos ainda vazio, trata como todos pagos (exibe corretamente)
+      if(env.fornPago === true && Object.keys(_fpMapCard).length===0 && _fornNomesUniq.length>0){
+        _fpMapCard = Object.fromEntries(_fornNomesUniq.map(n=>[n,{pago:true,pagoEm:env.fornPagoEm||null}]));
+      }
+      const envFornPago = _fornNomesUniq.length>0
+        ? _fornNomesUniq.every(n=>(_fpMapCard[n]||{}).pago===true)
+        : false;
+      const cardBorder = (envEuRecebi && envFornPago)
+        ? 'border:2px solid #10B981;box-shadow:0 0 0 3px rgba(16,185,129,.1),0 4px 16px rgba(16,185,129,.12);'
+        : envEuRecebi ? 'border:2px solid #10B981;'
+        : envFornPago ? 'border:2px solid #fcd34d;' : '';
       // ── painel de pagamentos parciais (estado pendente)
       const _parcs = env.pagamentosParciais||[];
       const _totalParc = _parcs.reduce((s,p)=>s+(Number(p.valor)||0),0);
@@ -5003,13 +5423,22 @@ function renderEnvio(){
             });
             const totalGeral=(env.fornecedorProdutos||[]).reduce((s,f)=>s+(Number(f.totalCusto)||0),0);
             const nomes=Object.keys(grupos);
+            const _fpMap = _fpMapCard; // usa o mapa já migrado (com backward compat legado)
             return nomes.map(nome=>{
               const itens=grupos[nome].filter(f=>f.quantidade||f.custoUnitario||f.totalCusto);
               const totalForn=itens.reduce((s,f)=>s+(Number(f.totalCusto)||0),0);
+              const _fpEntry = _fpMap[nome] || {};
+              const _fPago   = _fpEntry.pago===true;
+              const _fPagoEm = _fpEntry.pagoEm||'';
+              // Encode envId|||NomeForn no data-attribute
+              const _encKey  = encodeURIComponent(env.id+'|||'+nome);
+              const _btnPagar  = `<button data-pagar-forn-por="${_encKey}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:7px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;background:#fff;border:2px solid #fcd34d;color:#92400e;white-space:nowrap;">☐ Paguei</button>`;
+              const _btnDesfaz = `<button data-des-forn-por="${_encKey}" style="display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:7px;font-size:11px;font-weight:800;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#b45309,#92400e);border:none;color:#fff;white-space:nowrap;">✅ Pago${_fPagoEm?' · '+fmtDate(_fPagoEm):''} <span style="opacity:.7;font-size:10px;">↩</span></button>`;
               return `
-              <div style="margin-bottom:14px;border:1.5px solid #fde68a;border-radius:10px;overflow:hidden;">
-                <div style="background:#fef3c7;padding:8px 12px;font-size:12px;font-weight:800;color:#92400e;border-bottom:1px solid #fde68a;">
-                  🏭 ${nome}
+              <div style="margin-bottom:14px;border:1.5px solid ${_fPago?'#86efac':'#fde68a'};border-radius:10px;overflow:hidden;${_fPago?'box-shadow:0 0 0 2px rgba(16,185,129,.12);':''}">
+                <div style="background:${_fPago?'#d1fae5':'#fef3c7'};padding:8px 12px;font-size:12px;font-weight:800;color:${_fPago?'#065f46':'#92400e'};border-bottom:1px solid ${_fPago?'#86efac':'#fde68a'};display:flex;justify-content:space-between;align-items:center;">
+                  <span>🏭 ${nome}</span>
+                  ${_fPago ? _btnDesfaz : _btnPagar}
                 </div>
                 <div style="padding:8px 12px;">
                   <div style="display:grid;grid-template-columns:2fr 60px 90px 90px;gap:6px;margin-bottom:4px;">
@@ -5038,23 +5467,27 @@ function renderEnvio(){
             </div>`:'');
           })()}
         </div>`:''}
-        <!-- Barra de pagamento -->
-        <div style="padding:10px 14px;border-top:1px solid ${envPago?'#D1FAE5':'#F3F4F6'};background:${envPago?'linear-gradient(135deg,#ECFDF5,#D1FAE5)':'#FAFAFA'};border-radius:0 0 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            ${envPago
-              ? `<span style="font-size:12px;font-weight:800;color:#059669;">✅ Pagamento recebido</span>
-                 <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6B7280;">
-                   <span style="font-size:11px;font-weight:600;">Data:</span>
-                   <input type="date" value="${env.dataPagamento||''}" data-envio-data-pag="${env.id}"
-                     style="padding:3px 8px;border-radius:7px;border:1.5px solid #6EE7B7;font-size:12px;font-family:inherit;color:#065f46;font-weight:700;background:#fff;outline:none;">
-                 </label>`
-              : _pendingParcHtml}
+        <!-- Barra de pagamento: dois controles separados -->
+        <div style="padding:10px 14px;border-top:1px solid #F3F4F6;background:#FAFAFA;border-radius:0 0 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${!envEuRecebi ? _pendingParcHtml : `<span style="font-size:12px;font-weight:800;color:#059669;">✅ Recebido${env.dataPagamento?' · '+fmtDate(env.dataPagamento):''}</span>`}
           </div>
-          <button data-pagar-envio="${env.id}" style="padding:6px 14px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;border:none;
-            background:${envPago?'rgba(220,38,38,.08)':'linear-gradient(135deg,#059669,#047857)'};
-            color:${envPago?'#DC2626':'#fff'};">
-            ${envPago?'↩ Desfazer pagamento':'💰 Marcar como pago'}
-          </button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <!-- Indicador resumido de fornecedores (quando há mais de um) -->
+            ${(env.fornecedorProdutos&&env.fornecedorProdutos.length&&_fornNomesUniq.length>1) ? (
+              envFornPago
+                ? `<span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#D1FAE5;color:#065f46;border:1px solid #6EE7B7;">🏭 Todos fornecedores pagos</span>`
+                : `<span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;">🏭 ${_fornNomesUniq.filter(n=>(_fpMapCard[n]||{}).pago===true).length}/${_fornNomesUniq.length} fornecedores pagos</span>`
+            ) : (env.fornecedorProdutos&&env.fornecedorProdutos.length&&_fornNomesUniq.length===1) ? (
+              envFornPago
+                ? `<span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#D1FAE5;color:#065f46;border:1px solid #6EE7B7;">🏭 Forn. pago</span>`
+                : `<span style="font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;">🏭 Forn. pendente</span>`
+            ) : ''}
+            <!-- Botão: Recebi do cliente -->
+            ${envEuRecebi
+              ? `<button data-pagar-envio="${env.id}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#059669,#047857);border:none;color:#fff;">✅ Eu recebi <span style="opacity:.7;font-size:10px;">↩</span></button>`
+              : `<button data-pagar-envio="${env.id}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:#fff;border:2px solid #10B981;color:#059669;">☐ Eu recebi</button>`}
+          </div>
         </div>
       </div>`;
     }
@@ -5110,19 +5543,11 @@ function renderEnvio(){
     if(totalItens){
       const porDia = {};
       listaFiltrada.forEach(e=>{
-        // Separa produtos por data efetiva — um envio pode aparecer em múltiplos dias
-        const prods = e.produtos&&e.produtos.length ? e.produtos : [{dataEntrega:''}];
-        const datasNoEnvio = new Set(prods.map(p=>_dataProd(e,p)||'sem-data'));
-        // Se nenhum produto tem data própria, usa a data principal do envio
-        const datasRender = datasNoEnvio.size===1 && datasNoEnvio.has('sem-data')
-          ? new Set([e.dataEntrega||'sem-data'])
-          : datasNoEnvio;
-        datasRender.forEach(k=>{
-          if(!porDia[k]) porDia[k]=[];
-          if(!porDia[k].find(i=>i._tipo==='envio'&&i._env.id===e.id&&i._filtroData===k)){
-            porDia[k].push({_tipo:'envio', _env:e, _filtroData:k==='sem-data'?'':k});
-          }
-        });
+        const k = e.dataEntrega || 'sem-data';
+        if(!porDia[k]) porDia[k]=[];
+        if(!porDia[k].find(i=>i._tipo==='envio'&&i._env.id===e.id)){
+          porDia[k].push({_tipo:'envio', _env:e, _filtroData:e.dataEntrega||''});
+        }
       });
       progEntregas.forEach(pe=>{
         const k=pe.data;
@@ -5167,7 +5592,21 @@ function renderEnvio(){
     else if(cliDataIni) descFiltro=`A partir de ${new Date(cliDataIni+'T00:00:00').toLocaleDateString('pt-BR')}`;
     else if(cliDataFim) descFiltro=`Até ${new Date(cliDataFim+'T00:00:00').toLocaleDateString('pt-BR')}`;
 
-    document.getElementById('envioSubContent').innerHTML = `
+    // Atualiza o badge de resultados da busca
+    const _badge = document.getElementById('envioSearchBadge');
+    if(_badge && _searchQ){
+      const _total = listaFiltrada.length + progEntregas.length;
+      _badge.textContent = `${_total} resultado${_total!==1?'s':''}`;
+    }
+
+    // Adiciona mensagem de busca ativa antes do conteúdo
+    const _searchMsgHtml = _searchQ ? `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;margin-bottom:16px;font-size:13px;font-weight:700;color:#1e3a8a;">
+        🔍 Mostrando todos os pedidos de <span style="color:#2563EB;text-decoration:underline;">${envioSearchQuery}</span>
+        &nbsp;·&nbsp; ${listaFiltrada.length + progEntregas.length} resultado${(listaFiltrada.length+progEntregas.length)!==1?'s':''}
+      </div>` : '';
+
+    document.getElementById('envioSubContent').innerHTML = _searchMsgHtml + `
       <!-- Switcher de canal (clientes) -->
       <div class="canal-switcher" id="envioCanalSwitcher" style="margin-bottom:16px;">
         <button class="canal-switch-btn${envioCanal==='todos'?' active':''}" data-envio-canal="todos">Todos</button>
@@ -5650,6 +6089,13 @@ function renderEnvio(){
       // Suporte a múltiplos progs vinculados (novo) e único prog (legado)
       const _lProgIds = _lProgId ? _lProgId.split(',').filter(Boolean) : [];
       const _cliInp = document.querySelector('#formEnvio [name="cliente"]');
+      // Valida clienteId: só usa se o nome no input ainda bate com o nome que foi selecionado no dropdown
+      const _cliIdValido = (()=>{
+        const id   = _cliInp?.dataset?.clienteId;
+        const nome = (_cliInp?.dataset?.clienteIdNome||'').trim().toLowerCase();
+        const val  = (fd.get('cliente')||'').trim().toLowerCase();
+        return (id && nome && nome===val) ? id : null;
+      })();
       // Coleta fornecedores do form
       const _fornLista = document.getElementById('formEnvioListaForn');
       const fornecedorProdutos = _fornLista ? [..._fornLista.children].map(div=>({
@@ -5663,7 +6109,7 @@ function renderEnvio(){
       state.envios.push({
         id:uid(), dataEntrega:_dataEnvio, diaEntrega:_diaEnvio,
         cliente:fd.get('cliente').trim(),
-        cliente_id: _cliInp?.dataset?.clienteId || null,
+        cliente_id: _cliIdValido,
         canal: _canalEnvio,
         vendedor: _canalEnvio==='digital' ? (fd.get('vendedor')||'') : '',
         entregaInfo,
@@ -5740,23 +6186,31 @@ function renderEnvio(){
       const dataPag = f.dataPagamento||f.dataEntrega||'';
       const hoje = new Date().toISOString().slice(0,10);
       const vencido = status==='Pendente' && dataPag && dataPag < hoje;
-      const cardExtra = isPago
-        ? 'background:linear-gradient(140deg,#ECFDF5 0%,#D1FAE5 100%);border:2px solid #10B981;box-shadow:0 0 0 4px rgba(16,185,129,.1),0 4px 18px rgba(16,185,129,.18);'
-        : '';
-      return `<div class="forn-card" style="${cardExtra}position:relative;overflow:visible;">
-        ${isPago?`<div style="position:absolute;top:-13px;right:16px;z-index:2;background:linear-gradient(135deg,#059669,#047857);color:#fff;font-size:11px;font-weight:900;padding:5px 16px;border-radius:99px;letter-spacing:1.2px;box-shadow:0 3px 10px rgba(5,150,105,.45);display:flex;align-items:center;gap:5px;">✅ PAGO${f.dataPagaEm?' · '+fmtDate(f.dataPagaEm):''}</div>`:''}
-        <div class="forn-card-head" style="${isPago?'background:rgba(16,185,129,.06);':''}">
+      // Dois pagamentos independentes
+      const fornPago   = f.fornPago   === true;  // "Paguei o fornecedor"
+      const euRecebi   = f.euRecebi   === true;  // "Recebi do cliente"
+      const cardBg = (fornPago && euRecebi)
+        ? 'background:linear-gradient(140deg,#ECFDF5,#D1FAE5);border:2px solid #10B981;'
+        : fornPago ? 'border:2px solid rgba(16,185,129,.4);'
+        : euRecebi ? 'border:2px solid rgba(59,130,246,.4);' : '';
+      return `<div class="forn-card" style="${cardBg}position:relative;overflow:visible;">
+        <div class="forn-card-head">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="forn-card-num">#${i+1}</span>
             <span class="forn-card-nome">${f.nome}</span>
+            ${dataPag?`<span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.06);color:${vencido?'#DC2626':'#065f46'};">📅 ${fmtDate(dataPag)}${vencido?' ⚠️':''}</span>`:''}
+            ${(f.canal||'organico')==='digital'?`<span class="prog-badge-canal-dig">📱</span>`:(f.canal==='familiar'?`<span style="font-size:10px;padding:2px 7px;border-radius:99px;background:#EDE9FE;color:#5B21B6;border:1px solid #C4B5FD;">💼</span>`:`<span class="prog-badge-canal-org">🌱</span>`)}
           </div>
           <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
-            ${dataPag?`<span style="font-size:11px;font-weight:700;padding:4px 11px;border-radius:99px;background:rgba(0,0,0,.06);color:${vencido?'#DC2626':'#065f46'};">
-              📅 ${fmtDate(dataPag)}${vencido?' ⚠️':''}
-            </span>`:''}
-            ${(f.canal||'organico')==='digital'?`<span class="prog-badge-canal-dig">📱 Digital</span>`:(f.canal==='familiar'?`<span style="font-size:10px;font-weight:800;padding:2px 9px;border-radius:99px;background:#EDE9FE;color:#5B21B6;border:1px solid #C4B5FD;">💼 Familiar</span>`:`<span class="prog-badge-canal-org">🌱 Orgânico</span>`)}
-            <span style="font-size:11px;font-weight:800;padding:4px 12px;border-radius:99px;background:${sc};color:${st};">${status}</span>
-            <button data-edit-forns="${f.id}" style="padding:4px 12px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(16,185,129,.1);border:1.5px solid rgba(16,185,129,.3);color:#059669;">✏️ Editar</button>
+            <!-- BOTÃO 1: Paguei o fornecedor -->
+            ${fornPago
+              ? `<button data-desforn-pago="${f.id}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#059669,#047857);border:none;color:#fff;">✅ Forn. pago${f.fornPagoEm?' · '+fmtDate(f.fornPagoEm):''} <span style="font-size:10px;opacity:.7;">↩</span></button>`
+              : `<button data-forn-pagar="${f.id}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:#fff;border:2px solid #10B981;color:#059669;">☐ Paguei forn.</button>`}
+            <!-- BOTÃO 2: Recebi do cliente -->
+            ${euRecebi
+              ? `<button data-deseu-recebi="${f.id}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#2563EB,#1D4ED8);border:none;color:#fff;">✅ Eu recebi${f.euRecebiEm?' · '+fmtDate(f.euRecebiEm):''} <span style="font-size:10px;opacity:.7;">↩</span></button>`
+              : `<button data-eu-receber="${f.id}" style="display:inline-flex;align-items:center;gap:4px;padding:5px 13px;border-radius:8px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;background:#fff;border:2px solid #2563EB;color:#2563EB;">☐ Eu recebi</button>`}
+            <button data-edit-forns="${f.id}" style="padding:4px 10px;border-radius:7px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;background:rgba(16,185,129,.1);border:1.5px solid rgba(16,185,129,.3);color:#059669;">✏️</button>
             <button class="btn danger" data-del-forns="${f.id}" style="padding:4px 10px;font-size:12px;">✕</button>
           </div>
         </div>
@@ -6263,7 +6717,24 @@ function renderEnvio(){
 
 
   // ── HTML principal ──
+  const _cliNomesSearch = [...new Set([
+    ...(state.clientes||[]).map(c=>c.nome).filter(Boolean),
+    ...(state.envios||[]).map(e=>e.cliente).filter(Boolean),
+    ...(state.estoque||[]).map(p=>p.cliente).filter(Boolean)
+  ])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+
   el.innerHTML = `
+    <datalist id="envioSearchList">
+      ${_cliNomesSearch.map(n=>`<option value="${n.replace(/"/g,'&quot;')}">`).join('')}
+    </datalist>
+    <div class="envio-search-wrap">
+      <span class="envio-search-icon">🔍</span>
+      <input id="envioSearchInput" class="envio-search-input" type="text" list="envioSearchList"
+        placeholder="Buscar cliente..." autocomplete="off" value="${envioSearchQuery.replace(/"/g,'&quot;')}">
+      ${envioSearchQuery?`<span class="envio-search-results-badge" id="envioSearchBadge">...</span>`:''}
+      ${envioSearchQuery?`<button class="envio-search-clear" id="envioSearchClear" title="Limpar busca">✕</button>`:''}
+    </div>
+
     ${(listaDia.length||fornsDia.length)?`
     <div class="envio-summary-bar">
       <div class="envio-sum-cli">
@@ -6293,6 +6764,30 @@ function renderEnvio(){
       </button>
     </div>
     <div id="envioSubContent"></div>`;
+
+  // ── Search bar listeners ──
+  const _searchInput = document.getElementById('envioSearchInput');
+  if(_searchInput){
+    let _searchTimer = null;
+    function _doSearch(focus){
+      envioSearchQuery = _searchInput.value.trim();
+      renderEnvio();
+      if(focus){
+        const inp = document.getElementById('envioSearchInput');
+        if(inp){ inp.focus(); const v=inp.value; inp.value=''; inp.value=v; }
+      }
+    }
+    _searchInput.addEventListener('input',()=>{
+      clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(()=>_doSearch(true), 300);
+    });
+    // Datalist selection (change fires on pick)
+    _searchInput.addEventListener('change',()=>_doSearch(true));
+  }
+  const _searchClear = document.getElementById('envioSearchClear');
+  if(_searchClear){
+    _searchClear.addEventListener('click',()=>{ envioSearchQuery=''; renderEnvio(); });
+  }
 
   document.getElementById('envioSubTabs').addEventListener('click',e=>{
     const st=e.target.closest('[data-subtab]');if(!st)return;
@@ -6380,10 +6875,21 @@ function renderEnvio(){
     const dt=(fd.get('eeData')||'').trim();
     const dias=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
     const _eeCliInp = form.querySelector('[name="eeCliente"]');
+    const _eeNomeEditado = fd.get('eeCliente').trim();
+    // Valida clienteId: só mantém se o nome ainda bate com o que foi selecionado no dropdown
+    const _eeCliIdValido = (()=>{
+      const id   = _eeCliInp?.dataset?.clienteId;
+      const nome = (_eeCliInp?.dataset?.clienteIdNome||'').trim().toLowerCase();
+      const val  = _eeNomeEditado.toLowerCase();
+      if(id && nome && nome===val) return id;
+      return en.cliente_id; // mantém o existente se não houve nova seleção nesta edição
+    })();
+    // Se o nome mudou em relação ao que estava salvo, o cliente_id antigo pode ser stale — só preserva se o nome não mudou
+    const _eeClienteAntigo = (en.cliente||'').trim().toLowerCase();
     en.dataEntrega  = dt;
     en.diaEntrega   = dt ? dias[new Date(dt+'T00:00:00').getDay()] : '';
-    en.cliente      = fd.get('eeCliente').trim();
-    en.cliente_id   = _eeCliInp?.dataset?.clienteId || en.cliente_id || null;
+    en.cliente      = _eeNomeEditado;
+    en.cliente_id   = (_eeNomeEditado.toLowerCase()===_eeClienteAntigo) ? _eeCliIdValido : (_eeCliInp?.dataset?.clienteId && _eeCliInp?.dataset?.clienteIdNome?.toLowerCase()===_eeNomeEditado.toLowerCase() ? _eeCliInp.dataset.clienteId : null);
     en.canal        = fd.get('eeCanal')||'organico';
     en.vendedor     = en.canal==='digital' ? (fd.get('eeVendedor')||'').trim() : '';
     en.horarioMaximo= fd.get('eeHorario')||'';
@@ -6561,6 +7067,49 @@ document.getElementById('painelEnvio').addEventListener('click', e=>{
     }
     salvarEstado(); renderEnvio(); return;
   }
+  // ── Paguei fornecedor individual (por nome) ──
+  const _pagarFornPorEl = e.target.closest('[data-pagar-forn-por]');
+  if(_pagarFornPorEl){
+    const [envId, fornNome] = decodeURIComponent(_pagarFornPorEl.dataset.pagarFornPor).split('|||');
+    const en = (state.envios||[]).find(x=>x.id===envId);
+    if(en && fornNome){
+      if(!en.fornPagos) en.fornPagos={};
+      en.fornPagos[fornNome]={pago:true, pagoEm:new Date().toISOString().slice(0,10)};
+      // Backward compat: se todos pagos, seta fornPago=true
+      const _todos = [...new Set((en.fornecedorProdutos||[]).map(f=>f.fornecedor||en.fornecedorNome||'Fornecedor').filter(Boolean))];
+      en.fornPago = _todos.length>0 && _todos.every(n=>(en.fornPagos[n]||{}).pago===true);
+      salvarEstado(); renderEnvio();
+    }
+    return;
+  }
+  // ── Desfazer pagamento fornecedor individual ──
+  const _desFornPorEl = e.target.closest('[data-des-forn-por]');
+  if(_desFornPorEl){
+    const [envId, fornNome] = decodeURIComponent(_desFornPorEl.dataset.desFornPor).split('|||');
+    const en = (state.envios||[]).find(x=>x.id===envId);
+    if(en && fornNome){
+      if(!en.fornPagos) en.fornPagos={};
+      en.fornPagos[fornNome]={pago:false, pagoEm:null};
+      en.fornPago = false; // se qualquer um foi desfeito, global vai a false
+      salvarEstado(); renderEnvio();
+    }
+    return;
+  }
+  // ── [LEGADO] Paguei o fornecedor (dentro do card do envio) — mantido para backward compat
+  const idPagarFornEnvio = e.target.closest('[data-pagar-forn-envio]')?.dataset.pagarFornEnvio;
+  if(idPagarFornEnvio){
+    const en = (state.envios||[]).find(x=>x.id===idPagarFornEnvio);
+    if(en){ en.fornPago=true; en.fornPagoEm=new Date().toISOString().slice(0,10); salvarEstado(); renderEnvio(); }
+    return;
+  }
+  // ── [LEGADO] Desfazer: paguei o fornecedor
+  const idDesFornEnvio = e.target.closest('[data-des-forn-envio]')?.dataset.desFornEnvio;
+  if(idDesFornEnvio){
+    const en = (state.envios||[]).find(x=>x.id===idDesFornEnvio);
+    if(en){ en.fornPago=false; en.fornPagoEm=null; salvarEstado(); renderEnvio(); }
+    return;
+  }
+  // ── Recebi do cliente (antigo pagar-envio — agora só para o pagamento do cliente)
   const idPagarEnvio = e.target.dataset.pagarEnvio;
   if(idPagarEnvio){
     const en = (state.envios||[]).find(x=>x.id===idPagarEnvio);
@@ -6583,7 +7132,13 @@ document.getElementById('painelEnvio').addEventListener('click', e=>{
     if(!ov||!fm) return;
     const ei=en.entregaInfo||{};
     fm.querySelector('[name=envioEditId]').value  = en.id;
-    fm.querySelector('[name=eeCliente]').value    = en.cliente||'';
+    const _eeCliField = fm.querySelector('[name=eeCliente]');
+    _eeCliField.value = en.cliente||'';
+    // Pré-preenche clienteId e clienteIdNome para que a validação reconheça o nome original
+    _eeCliField.dataset.clienteId     = en.cliente_id||'';
+    _eeCliField.dataset.clienteIdNome = en.cliente||'';
+    // (apelido para manter referência usada abaixo)
+    Object.defineProperty(fm,'_eeCliField',{value:_eeCliField,configurable:true,writable:true});
     fm.querySelector('[name=eeData]').value       = en.dataEntrega||'';
     fm.querySelector('[name=eeCanal]').value      = en.canal||'organico';
     fm.querySelector('[name=eeVendedor]').value   = en.vendedor||'';
@@ -6643,19 +7198,56 @@ document.getElementById('painelEnvio').addEventListener('click', e=>{
     renderEnvio();
     return;
   }
+  // ── [NOVO] Paguei fornecedor
+  const _fpEl = e.target.closest('[data-forn-pagar]');
+  if(_fpEl){
+    const f = (state.fornsDia||[]).find(x=>x.id===_fpEl.dataset.fornPagar);
+    if(f){ f.fornPago=true; f.fornPagoEm=new Date().toISOString().slice(0,10);
+      // backward compat: sincroniza statusPagamento se ambos pagos
+      if(f.euRecebi) f.statusPagamento='Pago';
+      salvarEstado(); renderEnvio(); renderDashboard(); renderAlertas(); }
+    return;
+  }
+  // ── [NOVO] Desfazer: paguei fornecedor
+  const _dfpEl = e.target.closest('[data-desforn-pago]');
+  if(_dfpEl){
+    const f = (state.fornsDia||[]).find(x=>x.id===_dfpEl.dataset.desfornPago);
+    if(f){ f.fornPago=false; f.fornPagoEm=null; f.statusPagamento='Pendente';
+      salvarEstado(); renderEnvio(); renderDashboard(); renderAlertas(); }
+    return;
+  }
+  // ── [NOVO] Eu recebi do cliente
+  const _erEl = e.target.closest('[data-eu-receber]');
+  if(_erEl){
+    const f = (state.fornsDia||[]).find(x=>x.id===_erEl.dataset.euReceber);
+    if(f){ f.euRecebi=true; f.euRecebiEm=new Date().toISOString().slice(0,10);
+      if(f.fornPago) f.statusPagamento='Pago';
+      salvarEstado(); renderEnvio(); renderDashboard(); renderAlertas(); }
+    return;
+  }
+  // ── [NOVO] Desfazer: eu recebi
+  const _derEl = e.target.closest('[data-deseu-recebi]');
+  if(_derEl){
+    const f = (state.fornsDia||[]).find(x=>x.id===_derEl.dataset.deseuRecebi);
+    if(f){ f.euRecebi=false; f.euRecebiEm=null; f.statusPagamento='Pendente';
+      salvarEstado(); renderEnvio(); renderDashboard(); renderAlertas(); }
+    return;
+  }
+  // ── [legado] pagar forns (manter por compat)
   const idPagar = e.target.dataset.pagarForns;
   if(idPagar){
     const f = (state.fornsDia||[]).find(f=>f.id===idPagar);
-    if(f){
-      f.statusPagamento='Pago';
-      if(!f.dataPagaEm) f.dataPagaEm = new Date().toISOString().slice(0,10);
-      // quitar todas as parcelas pendentes
-      if(f.parcelas && f.parcelas.length){
-        const hoje = new Date().toISOString().slice(0,10);
-        f.parcelas.forEach(p=>{ if(!p.pago){ p.pago=true; if(!p.dataPagaEm) p.dataPagaEm=hoje; } });
-      }
-      salvarEstado(); renderEnvio();
-    }
+    if(f){ f.statusPagamento='Pago'; f.fornPago=true; f.euRecebi=true;
+      if(!f.dataPagaEm) f.dataPagaEm=new Date().toISOString().slice(0,10);
+      salvarEstado(); renderEnvio(); renderDashboard(); renderAlertas(); }
+    return;
+  }
+  // ── [legado] desfazer pagamento forns
+  const _dfEl = e.target.closest('[data-despagar-forns]');
+  if(_dfEl){
+    const fDesp = (state.fornsDia||[]).find(f=>f.id===_dfEl.dataset.despagarForns);
+    if(fDesp){ fDesp.statusPagamento='Pendente'; fDesp.fornPago=false; fDesp.euRecebi=false;
+      salvarEstado(); renderEnvio(); renderDashboard(); renderAlertas(); }
     return;
   }
   // ── Pagar parcela individual de fornecedor
@@ -7352,6 +7944,23 @@ function _formEnvioVazio(){
 }
 
 renderTudo();
+// Verifica nuvem logo após carregar (pode atualizar se nuvem for mais recente)
+_loadStateFromSupabase();
+
+// ── Proteção multi-aba: sincroniza silenciosamente se outra aba salvar dado mais novo ──
+window.addEventListener('storage', e=>{
+  if(e.key!==STORAGE_KEY || !e.newValue) return;
+  try{
+    const newer = JSON.parse(e.newValue);
+    const newVer = newer?._meta?.version || 0;
+    const curVer = state?._meta?.version || 0;
+    if(newVer > curVer){
+      Object.assign(state, newer);
+      renderTudo();
+      // Silencioso — não incomoda o usuário com toast a cada save de outra aba
+    }
+  }catch(ex){}
+});
 
 // ── Migração: remove datas duplicadas nas programações de lisianthus
 (function fixLisianthusDatasDuplicadas(){
@@ -7473,6 +8082,42 @@ document.addEventListener('keydown', e=>{
   window._pedidosPendentes = 0;
   window._pedidosData = [];
 
+  // Helper: mescla dados do vendedor preservando campos do usuário (custo, datas, fornecedores manuais)
+  function _mergeFornsPreservandoCusto(existentes, novosDaVenda){
+    const _normK = s=>(s||'').toLowerCase().trim();
+    // Monta lista a partir dos dados do vendedor, preservando custo do usuário
+    const merged = novosDaVenda.map(x=>{
+      const fNome = x.fornecedor||'';
+      const fVar  = x.variedade||x.produto||'';
+      const ex = existentes.find(e=>_normK(e.fornecedor)===_normK(fNome) && _normK(e.variedade)===_normK(fVar));
+      const custo = ex?.custoUnitario || x.custoUnitario || 0;
+      const qtd   = x.quantidade || 0;
+      return { variedade:fVar, fornecedor:fNome, quantidade:qtd, custoUnitario:custo, totalCusto:custo?qtd*custo:(x.totalCusto||0) };
+    });
+    // Preserva fornecedores que o USUÁRIO adicionou manualmente (não estão nos dados do vendedor)
+    existentes.forEach(ex=>{
+      const jaExiste = merged.some(m=>_normK(m.fornecedor)===_normK(ex.fornecedor) && _normK(m.variedade)===_normK(ex.variedade));
+      if(!jaExiste) merged.push(ex);
+    });
+    return merged;
+  }
+
+  // Helper: mescla produtos do vendedor preservando dataEntrega por produto do usuário
+  function _mergeProdutosPreservandoDatas(existentes, novosDaVenda){
+    const _normK = s=>(s||'').toLowerCase().trim();
+    return novosDaVenda.map(x=>{
+      const ex = existentes.find(e=>_normK(e.produto)===_normK(x.produto||''));
+      return {
+        produto: x.produto||'',
+        quantidade: x.quantidade||0,
+        valor: x.valor||0,
+        precoFinal: x.precoFinal||0,
+        // Preserva a dataEntrega que o USUÁRIO definiu por produto
+        dataEntrega: ex?.dataEntrega || x.dataEntrega || ''
+      };
+    });
+  }
+
   // Carrega pedidos pendentes ao iniciar
   _carregarPedidosPendentes();
 
@@ -7484,6 +8129,14 @@ document.addEventListener('keydown', e=>{
       _atualizarBadgePedidos();
       _renderPainelPedidos();
       toast('📥 Novo pedido do vendedor!');
+      _bmSomPedido();
+      // ── Notificação WhatsApp ──
+      const _p = payload.new;
+      const _dataFmt = _p.data_entrega ? new Date(_p.data_entrega+'T00:00:00').toLocaleDateString('pt-BR') : '—';
+      const _prods = (_p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda').map(x=>`${x.produto||''} (${x.quantidade||0})`).join(', ')||'—';
+      const _vendedor = _p.vendedor ? ` | Vendedor: ${_p.vendedor}` : '';
+      const _msg = `📥 NOVO PEDIDO - Bazzani Mudas\nCliente: ${_p.cliente||'—'}\nData entrega: ${_dataFmt}${_vendedor}\nProdutos: ${_prods}`;
+      if(window._bmEnviarWpp) window._bmEnviarWpp(_msg);
     })
     .on('postgres_changes', {event:'UPDATE', schema:'public', table:'pedidos_vendedor'}, payload=>{
       // Atualiza o pedido na lista local
@@ -7517,8 +8170,9 @@ document.addEventListener('keydown', e=>{
       env.dataEntrega = p.data_entrega||env.dataEntrega;
       env.contato = p.contato||env.contato;
       env.obs = p.obs||env.obs;
-      env.produtos = prodsVenda.map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0}));
-      env.fornecedorProdutos = prodsForn.map(x=>({variedade:x.variedade||x.produto||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0,custoUnitario:x.custoUnitario||0,totalCusto:x.totalCusto||(x.quantidade*x.custoUnitario)||0}));
+      // Preserva dataEntrega por produto e custos/fornecedores do usuário
+      env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
+      env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
       env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
       salvarEstado();
       if(_formEnvioVazio()) renderEnvio();
@@ -7529,8 +8183,7 @@ document.addEventListener('keydown', e=>{
   // Sincroniza digital na carga inicial
   setTimeout(()=>_syncDigital(), 1500);
 
-  // ── Carrega state da nuvem se localStorage estiver vazio ──
-  setTimeout(()=>_loadStateFromSupabase(), 800);
+  // _loadStateFromSupabase() já é chamada no startup global (com comparação de versão)
 
   // ── Polling: verifica atualizações de pedidos confirmados a cada 30s ──
   async function _pollPedidosConfirmados(){
@@ -7546,19 +8199,25 @@ document.addEventListener('keydown', e=>{
         if(!env) return;
         const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
         const prodsForn=(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
-        const novosProd = JSON.stringify(prodsVenda);
-        const atualProd = JSON.stringify(env.produtos);
-        const novosForn = JSON.stringify(prodsForn);
-        const atualForn = JSON.stringify(env.fornecedorProdutos);
-        if(novosProd!==atualProd || novosForn!==atualForn){
-          env.produtos = prodsVenda.map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0}));
-          env.fornecedorProdutos = prodsForn.map(x=>({variedade:x.variedade||x.produto||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0,custoUnitario:x.custoUnitario||0,totalCusto:x.totalCusto||(x.quantidade*x.custoUnitario)||0}));
+        // Compara ignorando campos que o USUÁRIO preenche (dataEntrega por produto, custos, fornecs manuais)
+        const novosProdSemData = JSON.stringify(prodsVenda.map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0})));
+        const atualProdSemData = JSON.stringify((env.produtos||[]).map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0})));
+        // Compara só fornecedores do vendedor (ignora os que o usuário adicionou e ignora custo/total)
+        const novosFornVend = JSON.stringify(prodsForn.map(x=>({variedade:x.variedade||x.produto||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0})));
+        const atualFornVend = JSON.stringify((env.fornecedorProdutos||[]).filter(x=>{
+          // filtra só os que vieram do vendedor (os que têm correspondência nos dados originais do vendedor)
+          return prodsForn.some(v=>(v.variedade||v.produto||'').toLowerCase().trim()===(x.variedade||'').toLowerCase().trim());
+        }).map(x=>({variedade:x.variedade||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0})));
+        if(novosProdSemData!==atualProdSemData || novosFornVend!==atualFornVend){
+          // Preserva dataEntrega por produto e fornecedores/custos do usuário
+          env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
+          env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
           env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
           env.obs = p.obs||env.obs;
           alterou = true;
         }
       });
-      if(alterou){ salvarEstado(); if(_formEnvioVazio()) renderEnvio(); toast('🔄 Pedidos atualizados!'); }
+      if(alterou){ salvarEstado(); if(_formEnvioVazio()) renderEnvio(); }
     }catch(e){}
   }
   setInterval(_pollPedidosConfirmados, 30000);
@@ -7843,6 +8502,9 @@ document.getElementById('cliModal').addEventListener('click', e=>{
   document.addEventListener('input', async e=>{
     const inp = e.target;
     if(!inp.dataset.cliAc) return;
+    // Sempre limpa o clienteId ao digitar manualmente — só é definido ao clicar no dropdown
+    inp.dataset.clienteId = '';
+    inp.dataset.clienteIdNome = '';
     const q = inp.value.trim();
     if(!q || q.length < 2){
       if(_acDrop) _acDrop.style.display='none';
@@ -7879,6 +8541,7 @@ document.getElementById('cliModal').addEventListener('click', e=>{
         inp.value = c.fantasia||c.nome;
         // Guarda dados do cliente no form pai para uso posterior
         inp.dataset.clienteId = c.id;
+        inp.dataset.clienteIdNome = (c.fantasia||c.nome); // nome confirmado no dropdown
         _acDrop.style.display='none';
       });
     });
@@ -7891,6 +8554,306 @@ document.getElementById('cliModal').addEventListener('click', e=>{
   document.addEventListener('focus', e=>{
     if(_acDrop && e.target !== _acInput) _acDrop.style.display='none';
   }, true);
+})();
+
+// ═══════════════════════════════════════════════
+// NOTIFICAÇÕES WHATSAPP (Callmebot) — até 2 números
+// ═══════════════════════════════════════════════
+(function(){
+  // ── Config salva no localStorage — suporte a 2 destinatários ──
+  const _KEY = n => `_bm_wpp_${n}`;
+
+  window._bmWppConfig = {
+    get ativo()    { return localStorage.getItem(_KEY('ativo'))==='1'; },
+    set ativo(v)   { localStorage.setItem(_KEY('ativo'), v?'1':'0'); },
+    // Destinatário 1
+    get phone1()   { return localStorage.getItem(_KEY('phone1'))||''; },
+    set phone1(v)  { localStorage.setItem(_KEY('phone1'), v); },
+    get apikey1()  { return localStorage.getItem(_KEY('apikey1'))||''; },
+    set apikey1(v) { localStorage.setItem(_KEY('apikey1'), v); },
+    get label1()   { return localStorage.getItem(_KEY('label1'))||'Número 1'; },
+    set label1(v)  { localStorage.setItem(_KEY('label1'), v); },
+    // Destinatário 2
+    get phone2()   { return localStorage.getItem(_KEY('phone2'))||''; },
+    set phone2(v)  { localStorage.setItem(_KEY('phone2'), v); },
+    get apikey2()  { return localStorage.getItem(_KEY('apikey2'))||''; },
+    set apikey2(v) { localStorage.setItem(_KEY('apikey2'), v); },
+    get label2()   { return localStorage.getItem(_KEY('label2'))||'Número 2'; },
+    set label2(v)  { localStorage.setItem(_KEY('label2'), v); },
+    // Backward compat — migra config antiga (1 número) para slot 1
+    migrate(){
+      const old = localStorage.getItem('_bm_wpp_phone');
+      const oldK = localStorage.getItem('_bm_wpp_apikey');
+      if(old && !this.phone1){ this.phone1=old; this.apikey1=oldK||''; localStorage.removeItem('_bm_wpp_phone'); localStorage.removeItem('_bm_wpp_apikey'); }
+    }
+  };
+  window._bmWppConfig.migrate();
+
+  // ── Envia para todos os destinatários ativos ──
+  window._bmEnviarWpp = async function(mensagem){
+    const cfg = window._bmWppConfig;
+    if(!cfg.ativo) return;
+    const dests = [
+      {phone: cfg.phone1, apikey: cfg.apikey1},
+      {phone: cfg.phone2, apikey: cfg.apikey2},
+    ].filter(d=>d.phone && d.apikey);
+    for(const d of dests){
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(d.phone)}&text=${encodeURIComponent(mensagem)}&apikey=${encodeURIComponent(d.apikey)}`;
+      try{ await fetch(url,{mode:'no-cors'}); console.log('[WPP] Enviado para',d.phone); }
+      catch(e){ console.warn('[WPP] Falha',d.phone,e.message); }
+    }
+  };
+
+  // ── Envia teste para um destinatário específico ──
+  async function _enviarTeste(phone, apikey){
+    const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent('🌱 Bazzani Mudas — Teste de notificação! Os avisos de pedidos estão funcionando.')}&apikey=${encodeURIComponent(apikey)}`;
+    await fetch(url, {mode:'no-cors'});
+  }
+
+  // ── Bloco HTML de um destinatário ──
+  function _blocoDestinatario(n){
+    return `
+      <div style="border:1.5px solid #E5E7EB;border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:900;color:#374151;text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">📱 Destinatário ${n}</div>
+        <label style="display:block;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:3px;">Apelido (opcional)</div>
+          <input id="_wppLabel${n}" type="text" placeholder="Ex: Bazzani, Escritório..." style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #D1D5DB;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;">
+        </label>
+        <label style="display:block;margin-bottom:8px;">
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:3px;">Número (55 + DDD + número, sem +)</div>
+          <input id="_wppPhone${n}" type="tel" placeholder="5519999999999" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #D1D5DB;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;">
+        </label>
+        <label style="display:block;margin-bottom:10px;">
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:3px;">Apikey do Callmebot</div>
+          <input id="_wppApikey${n}" type="text" placeholder="1234567" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #D1D5DB;font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;">
+        </label>
+        <button data-testar="${n}" style="padding:7px 14px;background:#fff;color:#15803d;border:1.5px solid #86efac;border-radius:8px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;">📤 Testar este número</button>
+        <span id="_wppTesteMsg${n}" style="font-size:11px;font-weight:700;margin-left:8px;"></span>
+      </div>`;
+  }
+
+  // ── Modal ──
+  const _modal = document.createElement('div');
+  _modal.id = 'modalWppConfig';
+  _modal.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99999;align-items:center;justify-content:center;padding:20px;overflow-y:auto;';
+  _modal.innerHTML=`
+    <div style="background:#fff;border-radius:18px;padding:28px;width:100%;max-width:500px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto;">
+      <button id="_wppModalClose" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#9CA3AF;">×</button>
+      <div style="font-size:22px;margin-bottom:4px;">📲</div>
+      <div style="font-size:17px;font-weight:900;color:#1a2e1a;margin-bottom:4px;">Avisos no WhatsApp</div>
+      <div style="font-size:13px;color:#6B7280;margin-bottom:16px;">Avisa até 2 números quando um vendedor lançar um pedido.</div>
+
+      <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:12px 16px;margin-bottom:16px;">
+        <div style="font-size:11px;font-weight:900;color:#15803d;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">Cadastro no Callmebot (1x por número)</div>
+        <div style="font-size:12px;color:#1f2937;line-height:1.7;">Cada número precisa mandar esta mensagem para <strong>+34 644 59 77 11</strong>:</div>
+        <div style="background:#fff;border:1px solid #d1fae5;border-radius:7px;padding:7px 11px;margin-top:6px;font-size:13px;font-weight:700;color:#15803d;">I allow callmebot to send me messages</div>
+        <div style="font-size:11px;color:#6b7280;margin-top:5px;">A resposta traz a <strong>apikey</strong> pessoal de cada número.</div>
+      </div>
+
+      ${_blocoDestinatario(1)}
+      ${_blocoDestinatario(2)}
+
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;margin-bottom:18px;">
+        <input id="_wppAtivo" type="checkbox" style="width:18px;height:18px;accent-color:#16a34a;cursor:pointer;">
+        <span style="font-size:14px;font-weight:700;color:#1f2937;">Ativar avisos automáticos</span>
+      </label>
+      <button id="_wppSalvar" style="width:100%;padding:13px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;">💾 Salvar configuração</button>
+      <div id="_wppMsg" style="margin-top:10px;font-size:12px;font-weight:700;text-align:center;min-height:18px;"></div>
+    </div>`;
+  document.body.appendChild(_modal);
+
+  // ── Botão na nav ──
+  const _btnWpp = document.createElement('button');
+  _btnWpp.id = 'btnWppNotif';
+  _btnWpp.title = 'Configurar avisos no WhatsApp';
+  _btnWpp.style.cssText = 'font-size:12px;padding:6px 12px;';
+  _btnWpp.innerHTML = '📲 Avisos';
+  document.getElementById('btnExportarDados')?.before(_btnWpp);
+
+  function _atualizarBtnWpp(){
+    const ativo = window._bmWppConfig.ativo;
+    const cfg = window._bmWppConfig;
+    const qtd = [cfg.phone1,cfg.phone2].filter(Boolean).length;
+    _btnWpp.innerHTML = ativo ? `📲 Avisos <span style="font-size:10px;background:#065f46;color:#fff;border-radius:99px;padding:1px 5px;">${qtd}</span>` : '📲 Avisos';
+    _btnWpp.style.background = ativo ? '#d1fae5' : '';
+    _btnWpp.style.color = ativo ? '#065f46' : '';
+    _btnWpp.style.border = ativo ? '1.5px solid #6ee7b7' : '';
+    _btnWpp.style.borderRadius = ativo ? '8px' : '';
+  }
+  _atualizarBtnWpp();
+
+  // Popula o modal ao abrir
+  _btnWpp.addEventListener('click',()=>{
+    const cfg = window._bmWppConfig;
+    document.getElementById('_wppLabel1').value  = cfg.label1;
+    document.getElementById('_wppPhone1').value  = cfg.phone1;
+    document.getElementById('_wppApikey1').value = cfg.apikey1;
+    document.getElementById('_wppLabel2').value  = cfg.label2;
+    document.getElementById('_wppPhone2').value  = cfg.phone2;
+    document.getElementById('_wppApikey2').value = cfg.apikey2;
+    document.getElementById('_wppAtivo').checked = cfg.ativo;
+    document.getElementById('_wppMsg').textContent = '';
+    _modal.style.display='flex';
+  });
+
+  document.getElementById('_wppModalClose').addEventListener('click',()=>{ _modal.style.display='none'; });
+  _modal.addEventListener('click',e=>{ if(e.target===_modal) _modal.style.display='none'; });
+
+  // Botões de teste
+  _modal.querySelectorAll('[data-testar]').forEach(btn=>{
+    btn.addEventListener('click', async()=>{
+      const n = btn.dataset.testar;
+      const phone  = document.getElementById(`_wppPhone${n}`).value.trim().replace(/\D/g,'');
+      const apikey = document.getElementById(`_wppApikey${n}`).value.trim();
+      const msgEl  = document.getElementById(`_wppTesteMsg${n}`);
+      if(!phone || !apikey){ msgEl.style.color='#dc2626'; msgEl.textContent='⚠️ Preencha antes de testar.'; return; }
+      msgEl.style.color='#9CA3AF'; msgEl.textContent='Enviando...';
+      try{
+        await _enviarTeste(phone, apikey);
+        msgEl.style.color='#15803d'; msgEl.textContent='✅ Enviado!';
+      }catch(e){ msgEl.style.color='#dc2626'; msgEl.textContent='⚠️ Falhou.'; }
+    });
+  });
+
+  // Salvar
+  document.getElementById('_wppSalvar').addEventListener('click',()=>{
+    const cfg  = window._bmWppConfig;
+    const ativo = document.getElementById('_wppAtivo').checked;
+    cfg.label1  = document.getElementById('_wppLabel1').value.trim() || 'Número 1';
+    cfg.phone1  = document.getElementById('_wppPhone1').value.trim().replace(/\D/g,'');
+    cfg.apikey1 = document.getElementById('_wppApikey1').value.trim();
+    cfg.label2  = document.getElementById('_wppLabel2').value.trim() || 'Número 2';
+    cfg.phone2  = document.getElementById('_wppPhone2').value.trim().replace(/\D/g,'');
+    cfg.apikey2 = document.getElementById('_wppApikey2').value.trim();
+    if(ativo && !cfg.phone1 && !cfg.phone2){
+      document.getElementById('_wppMsg').style.color='#dc2626';
+      document.getElementById('_wppMsg').textContent='⚠️ Preencha ao menos um número para ativar.';
+      return;
+    }
+    cfg.ativo = ativo;
+    _atualizarBtnWpp();
+    document.getElementById('_wppMsg').style.color='#15803d';
+    document.getElementById('_wppMsg').textContent='✅ Configuração salva!';
+    setTimeout(()=>{ _modal.style.display='none'; }, 1200);
+  });
+})();
+
+// ═══════════════════════════════════════════════
+// EXPORTAR / IMPORTAR DADOS (💾 Dados)
+// ═══════════════════════════════════════════════
+(function(){
+  const btn = document.getElementById('btnExportarDados');
+  if(!btn) return;
+
+  // Cria modal uma vez
+  const overlay = document.createElement('div');
+  overlay.id = 'modalDados';
+  overlay.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;align-items:center;justify-content:center;';
+  overlay.innerHTML=`
+    <div style="background:#fff;border-radius:16px;padding:28px 24px;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);font-family:inherit;">
+      <div style="font-size:20px;font-weight:800;color:#14532d;margin-bottom:6px;">💾 Dados do Sistema</div>
+      <div style="font-size:13px;color:#6b7280;margin-bottom:22px;">Exporte os dados deste navegador ou importe de outro.</div>
+
+      <button id="dadosBtnExportar" style="width:100%;padding:14px;background:#16a34a;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;">
+        ⬇️ Exportar dados (baixar arquivo)
+      </button>
+
+      <label id="dadosLabelImportar" style="display:block;width:100%;padding:14px;background:#2563eb;color:#fff;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;text-align:center;margin-bottom:10px;box-sizing:border-box;">
+        ⬆️ Importar dados (abrir arquivo)
+        <input type="file" id="dadosInputFile" accept=".json" style="display:none;">
+      </label>
+
+      <div id="dadosMsgImport" style="display:none;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:10px;"></div>
+
+      <hr style="border:none;border-top:1.5px solid #e5e7eb;margin:14px 0 12px;">
+      <div style="font-size:14px;font-weight:800;color:#1e3a8a;margin-bottom:8px;">🛡️ Recuperar backup automático</div>
+      <div id="dadosListaBkp" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+      <div id="dadosBkpVazio" style="font-size:12px;color:#9ca3af;text-align:center;padding:8px 0;display:none;">Nenhum backup encontrado ainda.</div>
+
+      <button id="dadosBtnFechar" style="width:100%;padding:10px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-size:14px;cursor:pointer;margin-top:14px;">
+        Fechar
+      </button>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  function _renderBackups(){
+    const lista = document.getElementById('dadosListaBkp');
+    const vazio = document.getElementById('dadosBkpVazio');
+    if(!lista) return;
+    lista.innerHTML='';
+    const bkps = _bmBackupList();
+    if(!bkps.length){ vazio.style.display='block'; lista.style.display='none'; return; }
+    vazio.style.display='none'; lista.style.display='flex';
+    bkps.forEach(b=>{
+      const dtStr = b.savedAt ? new Date(b.savedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}) : '—';
+      const curVer = state?._meta?.version||0;
+      const isNewer = b.version > curVer;
+      const row = document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:8px;padding:8px 10px;';
+      row.innerHTML=`
+        <div style="flex:1;min-width:0;">
+          <div style="font-size:12px;font-weight:800;color:#1e3a8a;">${b.slot===0?'Mais recente':'Anterior '+(b.slot)}</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:1px;">${dtStr} · v${b.version} · ${b.nEnvios} envios, ${b.nEstoque} prog., ${b.nClientes} clientes${isNewer?'<span style="color:#16a34a;font-weight:900;"> ★ mais novo</span>':''}</div>
+        </div>
+        <button data-bkp-slot="${b.slot}" style="flex-shrink:0;padding:5px 12px;background:#2563eb;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">Restaurar</button>`;
+      row.querySelector('button').addEventListener('click',()=>{
+        if(!confirm('Restaurar este backup? O estado atual será salvo como backup antes.')) return;
+        _bmRestoreBackup(b.slot);
+        _renderBackups();
+        fecharModal();
+      });
+      lista.appendChild(row);
+    });
+  }
+  function abrirModal(){ overlay.style.display='flex'; _renderBackups(); }
+  function fecharModal(){ overlay.style.display='none'; }
+
+  btn.addEventListener('click', abrirModal);
+  overlay.addEventListener('click', e=>{ if(e.target===overlay) fecharModal(); });
+  document.getElementById('dadosBtnFechar').addEventListener('click', fecharModal);
+
+  // ── EXPORTAR ──
+  document.getElementById('dadosBtnExportar').addEventListener('click', ()=>{
+    const chave = 'sistemaVendasMudas';
+    const raw = localStorage.getItem(chave);
+    if(!raw){ alert('Nenhum dado encontrado no sistema.'); return; }
+    const blob = new Blob([raw], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const data = new Date();
+    const stamp = data.getFullYear()+'-'+String(data.getMonth()+1).padStart(2,'0')+'-'+String(data.getDate()).padStart(2,'0');
+    a.download = 'bazzani-mudas-dados-'+stamp+'.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('✅ Dados exportados com sucesso!');
+  });
+
+  // ── IMPORTAR ──
+  document.getElementById('dadosInputFile').addEventListener('change', async e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const msgEl = document.getElementById('dadosMsgImport');
+    msgEl.style.display='none';
+    try{
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      // Validação básica
+      if(typeof parsed !== 'object' || Array.isArray(parsed)){
+        throw new Error('Arquivo inválido — não é um objeto JSON.');
+      }
+      // Aplica
+      localStorage.setItem('sistemaVendasMudas', text);
+      msgEl.style.cssText='display:block;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:10px;background:#dcfce7;color:#14532d;border:1.5px solid #86efac;';
+      msgEl.textContent='✅ Dados importados! O sistema vai recarregar agora...';
+      setTimeout(()=>location.reload(), 1800);
+    } catch(err){
+      msgEl.style.cssText='display:block;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:10px;background:#fee2e2;color:#991b1b;border:1.5px solid #fca5a5;';
+      msgEl.textContent='❌ Erro ao importar: '+err.message;
+    }
+    // Reseta o input para permitir reimportar o mesmo arquivo
+    e.target.value='';
+  });
 })();
 </script>
 </body>
