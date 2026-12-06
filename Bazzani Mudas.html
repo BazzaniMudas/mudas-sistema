@@ -6906,8 +6906,31 @@ function renderEnvio(){
       custoUnitario:fornCustos[k],totalCusto:fornQtds[k]*fornCustos[k]
     })).filter(f=>f.variedade);
     en.fornecedorNome=[...new Set(en.fornecedorProdutos.map(f=>f.fornecedor).filter(Boolean))].join(', ')||en.fornecedorNome||'';
+    // Marca que o dono editou manualmente — polling/realtime nunca mais sobrescrevem estes dados
+    en._fornEditadoDono = true;
+    en._produtosEditadoDono = true;
     autoRegistrarCliente(en.cliente, en.canal);
     salvarEstado();
+    // Se é pedido digital vinculado ao vendedor, sincroniza de volta para o Supabase
+    // para que o vendedor veja as correções do dono
+    if(en.pedidoVendedorId && window._sb){
+      (async ()=>{
+        try{
+          // Monta produtos no formato do vendedor (venda + fornecedor)
+          const prodsParaVendedor = [
+            ...en.produtos.map(p=>({produto:p.produto,quantidade:p.quantidade,valor:p.valor,precoFinal:p.precoFinal,dataEntrega:p.dataEntrega||'',_tipo:'venda'})),
+            ...(en.fornecedorProdutos||[]).map(f=>({produto:f.variedade,variedade:f.variedade,fornecedor:f.fornecedor,quantidade:f.quantidade,custoUnitario:f.custoUnitario,totalCusto:f.totalCusto,_tipo:'fornecedor'}))
+          ];
+          await window._sb.from('pedidos_vendedor').update({
+            cliente: en.cliente,
+            data_entrega: en.dataEntrega||null,
+            obs: en.obs||null,
+            produtos: prodsParaVendedor,
+            atualizado_dono_em: new Date().toISOString()
+          }).eq('id', en.pedidoVendedorId);
+        }catch(e){ console.warn('[BM] Erro ao sincronizar correção para vendedor:', e); }
+      })();
+    }
     ov.style.display='none';
     renderEnvio();
   });
@@ -8014,6 +8037,24 @@ window.addEventListener('storage', e=>{
   if(_prox) _prox.addEventListener('click',()=>{ const nx=new Date(); nx.setDate(nx.getDate()+7); gerarRelatorioSemanaProgramacoes(isoWeekStr(nx)); });
 })();
 
+// ── Migração: marca envios editados pelo dono para proteger dados do polling/realtime ──
+(function _migrarFornEditado(){
+  let alterou = false;
+  (state.envios||[]).forEach(en=>{
+    // Proteção de fornecedores
+    if(!en._fornEditadoDono){
+      const temFornNome = (en.fornecedorProdutos||[]).some(f=>(f.fornecedor||'').trim().length>0);
+      const temCusto    = (en.fornecedorProdutos||[]).some(f=>Number(f.custoUnitario)>0);
+      if(temFornNome || temCusto){ en._fornEditadoDono = true; alterou = true; }
+    }
+    // Proteção de produtos: todo envio já existente com pedidoVendedorId foi revisado pelo dono
+    if(!en._produtosEditadoDono && en.pedidoVendedorId){
+      en._produtosEditadoDono = true; alterou = true;
+    }
+  });
+  if(alterou) salvarEstado();
+})();
+
 // ---------- Backup / Restauração ----------
 document.getElementById('fileImport').addEventListener('change', e=>{
   const file = e.target.files[0]; if(!file) return;
@@ -8082,24 +8123,23 @@ document.addEventListener('keydown', e=>{
   window._pedidosPendentes = 0;
   window._pedidosData = [];
 
-  // Helper: mescla dados do vendedor preservando campos do usuário (custo, datas, fornecedores manuais)
+  // Helper: mescla dados do vendedor preservando TUDO que o usuário preencheu
+  // Regra: os dados do DONO têm prioridade absoluta.
+  // O vendedor só pode ADICIONAR variedades novas que o dono ainda não tem.
   function _mergeFornsPreservandoCusto(existentes, novosDaVenda){
     const _normK = s=>(s||'').toLowerCase().trim();
-    // Monta lista a partir dos dados do vendedor, preservando custo do usuário
-    const merged = novosDaVenda.map(x=>{
-      const fNome = x.fornecedor||'';
-      const fVar  = x.variedade||x.produto||'';
-      const ex = existentes.find(e=>_normK(e.fornecedor)===_normK(fNome) && _normK(e.variedade)===_normK(fVar));
-      const custo = ex?.custoUnitario || x.custoUnitario || 0;
-      const qtd   = x.quantidade || 0;
-      return { variedade:fVar, fornecedor:fNome, quantidade:qtd, custoUnitario:custo, totalCusto:custo?qtd*custo:(x.totalCusto||0) };
+    // Começa com tudo que o dono já tem (preservado intacto)
+    const result = existentes.map(e=>({...e}));
+    // Só adiciona variedades do vendedor que o dono ainda não rastreia
+    novosDaVenda.forEach(x=>{
+      const fVar = _normK(x.variedade||x.produto||'');
+      if(!fVar) return; // ignora entradas sem variedade
+      const jaTemEstaVar = result.some(e=>_normK(e.variedade)===fVar);
+      if(jaTemEstaVar) return; // dono já tem esta variedade — não duplica
+      // Variedade nova do vendedor: adiciona para o dono preencher os dados depois
+      result.push({ variedade:x.variedade||x.produto||'', fornecedor:x.fornecedor||'', quantidade:x.quantidade||0, custoUnitario:0, totalCusto:0 });
     });
-    // Preserva fornecedores que o USUÁRIO adicionou manualmente (não estão nos dados do vendedor)
-    existentes.forEach(ex=>{
-      const jaExiste = merged.some(m=>_normK(m.fornecedor)===_normK(ex.fornecedor) && _normK(m.variedade)===_normK(ex.variedade));
-      if(!jaExiste) merged.push(ex);
-    });
-    return merged;
+    return result;
   }
 
   // Helper: mescla produtos do vendedor preservando dataEntrega por produto do usuário
@@ -8170,10 +8210,15 @@ document.addEventListener('keydown', e=>{
       env.dataEntrega = p.data_entrega||env.dataEntrega;
       env.contato = p.contato||env.contato;
       env.obs = p.obs||env.obs;
-      // Preserva dataEntrega por produto e custos/fornecedores do usuário
-      env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
-      env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
-      env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
+      // Produtos: só atualiza se o dono não editou manualmente
+      if(!env._produtosEditadoDono){
+        env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
+      }
+      // Fornecedores: só mescla se o dono ainda não editou manualmente
+      if(!env._fornEditadoDono){
+        env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
+        env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
+      }
       salvarEstado();
       if(_formEnvioVazio()) renderEnvio();
       else toast('🔄 Vendedor atualizou um pedido — salve seu formulário antes para ver.');
@@ -8209,10 +8254,15 @@ document.addEventListener('keydown', e=>{
           return prodsForn.some(v=>(v.variedade||v.produto||'').toLowerCase().trim()===(x.variedade||'').toLowerCase().trim());
         }).map(x=>({variedade:x.variedade||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0})));
         if(novosProdSemData!==atualProdSemData || novosFornVend!==atualFornVend){
-          // Preserva dataEntrega por produto e fornecedores/custos do usuário
-          env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
-          env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
-          env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
+          // Produtos: só atualiza se o dono não editou manualmente
+          if(!env._produtosEditadoDono){
+            env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
+          }
+          // Fornecedores: só mescla se o dono ainda não editou manualmente
+          if(!env._fornEditadoDono){
+            env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
+            env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
+          }
           env.obs = p.obs||env.obs;
           alterou = true;
         }
