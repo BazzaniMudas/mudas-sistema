@@ -1123,7 +1123,7 @@ function gerarOrcamentoForm(){
 }
 
 function gerarOrcamento(p){
-  const prods = (p.produtos||[]).filter(x=>x.produto && !x._tipo);
+  const prods = (p.produtos||[]).filter(x=>x.produto && x._tipo !== 'fornecedor');
   const totalVenda = prods.reduce((s,x)=>s+(Number(x.precoFinal)||0),0);
   const totalQtd = prods.reduce((s,x)=>s+(Number(x.quantidade)||0),0);
   const fmtBrl = v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
