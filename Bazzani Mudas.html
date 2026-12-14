@@ -1627,7 +1627,9 @@ async function _loadStateFromSupabase(){
       _bmRotateBackup();
       Object.assign(state, cloud);
       localStorage.setItem(STORAGE_KEY, data.state_json);
-      renderTudo();
+      // Re-aplica migrações de proteção (cloud pode não ter as flags)
+      _aplicarMigracoes(false);
+      if(!window._bmModalEditAberto) renderTudo();
       console.log('[BM] Nuvem mais recente (v'+cloudVer+' vs local v'+localVer+') — dados atualizados.');
     } else {
       // Local é igual ou mais recente: sincroniza para a nuvem
@@ -2057,17 +2059,26 @@ function _atualizarBadgePedidos(){
   badge.style.display = n > 0 ? 'inline-block' : 'none';
 }
 
+let _carregandoPedidos = false;
 async function _carregarPedidosPendentes(){
-  if(!window._sb) return;
+  if(!window._sb || _carregandoPedidos) return;
+  _carregandoPedidos = true;
   try{
-    const { data } = await window._sb.from('pedidos_vendedor').select('*').eq('status','pendente').order('criado_em',{ascending:false});
-    window._pedidosPendentes = (data||[]).length;
-    window._pedidosData = data||[];
-    _atualizarBadgePedidos();
-    if(window.renderEnvio && document.getElementById('secaoEnvio')?.style.display !== 'none'){
-      _renderPainelPedidos();
+    // Busca TODOS os pendentes (paginado, sem limite de 1000) — fonte da verdade é o banco
+    let todos = [], from = 0;
+    while(true){
+      const { data, error } = await window._sb.from('pedidos_vendedor').select('*').eq('status','pendente').order('criado_em',{ascending:false}).range(from, from+999);
+      if(error) throw error;
+      todos = todos.concat(data||[]);
+      if(!data || data.length<1000) break;
+      from += 1000;
     }
+    window._pedidosData = todos;
+    window._pedidosPendentes = todos.length;
+    _atualizarBadgePedidos();
+    _renderPainelPedidos();
   } catch(e){ console.warn('[Supabase pedidos]', e.message); }
+  finally{ _carregandoPedidos = false; }
 }
 
 function _renderPainelPedidos(){
@@ -2164,6 +2175,13 @@ async function _confirmarImportacao(){
   const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
   const prodsForn =(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
   if(!state.envios) state.envios=[];
+  // Evita duplicar se este pedido já foi importado antes
+  if(state.envios.some(e=>e.pedidoVendedorId===id)){
+    await window._sb.from('pedidos_vendedor').update({status:'confirmado'}).eq('id',id);
+    _fecharModalImport(); _carregarPedidosPendentes(); renderEnvio();
+    toast('Pedido já estava importado');
+    return;
+  }
   state.envios.push({
     id: uid(),
     pedidoVendedorId: id,
@@ -5184,8 +5202,9 @@ function renderEnvio(){
   // Seg=0…Dom=6 mapeados a partir de segunda como âncora
   const _weekDates = [0,1,2,3,4,5,6].map(i=>{ const wd=new Date(_mon); wd.setDate(_mon.getDate()+i); return wd.toISOString().slice(0,10); });
 
-  const listaDia      = state.envios.filter(e=>e.diaEntrega===envioDiaAtivo && e.dataEntrega===envioDiaData);
-  const fornsDia      = state.fornsDia.filter(f=>f.diaEntrega===envioDiaAtivo && f.dataEntrega===envioDiaData);
+  // Filtra pela DATA (envio ou qualquer produto dele). Pedidos importados têm diaEntrega vazio.
+  const listaDia      = state.envios.filter(e=>e.dataEntrega===envioDiaData || (e.produtos||[]).some(p=>p.dataEntrega===envioDiaData));
+  const fornsDia      = state.fornsDia.filter(f=>f.dataEntrega===envioDiaData && (!f.diaEntrega || f.diaEntrega===envioDiaAtivo));
   const dataFmt       = fmtDataEntrega(envioDiaData);
   const tituloDia     = `${envioDiaAtivo}${dataFmt ? ', '+dataFmt : ''}`;
   const totalVendaDia = listaDia.reduce((s,e)=>s+(e.produtos||[]).reduce((ps,p)=>ps+(Number(p.precoFinal)||0),0),0);
@@ -5246,12 +5265,10 @@ function renderEnvio(){
         return _normSearch(e.cliente).includes(_searchQ);
       }
       if(!cliDataIni && !cliDataFim) return true;
-      // Usa a data principal do envio para o filtro
-      const d = e.dataEntrega || '';
-      if(!d) return true; // sem data: sempre inclui
-      if(cliDataIni && d < cliDataIni) return false;
-      if(cliDataFim && d > cliDataFim) return false;
-      return true;
+      // Inclui o envio se QUALQUER data (do envio ou de um produto) cai no período — igual aos relatórios
+      const ds = [...new Set([e.dataEntrega||'', ...(e.produtos||[]).map(p=>p.dataEntrega||e.dataEntrega||'')])].filter(Boolean);
+      if(!ds.length) return true; // sem data: sempre inclui
+      return ds.some(d=>!((cliDataIni && d < cliDataIni) || (cliDataFim && d > cliDataFim)));
     }).sort((a,b)=>(a.dataEntrega||'').localeCompare(b.dataEntrega||''));
 
     // Programações com entregas no período (filtradas por canal)
@@ -6819,6 +6836,11 @@ function renderEnvio(){
 }
 
 
+// ── Flag global: modal de edição de envio aberto ──
+// Realtime/polling verificam isso antes de chamar renderEnvio()
+// para não interferir enquanto o usuário está editando.
+window._bmModalEditAberto = false;
+
 // ── Inicialização única do modal de edição de ENVIO ──
 // Chamada uma única vez após o DOM carregar para evitar acúmulo de listeners.
 (function initEnvioEditModal(){
@@ -6827,9 +6849,14 @@ function renderEnvio(){
   if(!ov || !form) return;
 
   // Fechar com botão X
-  document.getElementById('envioEditClose').addEventListener('click',()=>{ ov.style.display='none'; });
+  document.getElementById('envioEditClose').addEventListener('click',()=>{
+    ov.style.display='none';
+    window._bmModalEditAberto = false;
+  });
   // Fechar clicando fora do box
-  ov.addEventListener('click',e=>{ if(e.target===ov) ov.style.display='none'; });
+  ov.addEventListener('click',e=>{
+    if(e.target===ov){ ov.style.display='none'; window._bmModalEditAberto = false; }
+  });
 
   // Tipo de entrega → mostrar/ocultar sub-campos
   const tipoSel = document.getElementById('envioEditTipoEntrega');
@@ -6952,6 +6979,7 @@ function renderEnvio(){
       })();
     }
     ov.style.display='none';
+    window._bmModalEditAberto = false;
     renderEnvio();
   });
 })();
@@ -7223,6 +7251,7 @@ document.getElementById('painelEnvio').addEventListener('click', e=>{
       (en.fornecedorProdutos||[]).forEach(f=>addEnvioEditFornRow(_listaForn,f));
     }
     ov.style.display='flex';
+    window._bmModalEditAberto = true; // bloqueia renderEnvio() de background
     return;
   }
   const idEnvio = e.target.closest('[data-del-envio]')?.dataset.delEnvio;
@@ -7407,9 +7436,9 @@ function _relatorioFinal(nomeArq){
 }
 
 function gerarRelatorioEnvio(dia, dataStr){
-  const lista = (state.envios||[]).filter(e=>e.diaEntrega===dia && e.dataEntrega===dataStr);
+  const lista = (state.envios||[]).filter(e=>e.dataEntrega===dataStr || (e.produtos||[]).some(p=>p.dataEntrega===dataStr));
   if(!lista.length){ alert('Nenhum pedido para '+dia+(dataStr?', '+fmtDataEntrega(dataStr):'')+'.'); return; }
-  const totalMudas = lista.reduce((s,e)=>s+(Number(e.quantidade)||0),0);
+  const totalMudas = lista.reduce((s,e)=>(e.produtos&&e.produtos.length?e.produtos:[{quantidade:e.quantidade}]).reduce((ps,p)=>ps+(Number(p.quantidade)||0),s),0);
   const dataFmt = fmtDataEntrega(dataStr);
   const tituloRel = dia+(dataFmt?' — '+dataFmt:'');
   const linhas = lista.map((e,i)=>{
@@ -8045,7 +8074,8 @@ function gerarRelatorioSemanaProgramacoes(semana){
 function renderTudo(){
   renderNegociando(); renderEstoque(); renderContratos();
   renderDashboard(); renderAlertas();
-  if(currentTab==='envio') renderEnvio();
+  // Não re-renderiza envio se o modal de edição está aberto — preserva o que o usuário está digitando
+  if(currentTab==='envio' && !window._bmModalEditAberto) renderEnvio();
   atualizarDatalistClientes();
 }
 
@@ -8073,7 +8103,8 @@ window.addEventListener('storage', e=>{
     const curVer = state?._meta?.version || 0;
     if(newVer > curVer){
       Object.assign(state, newer);
-      renderTudo();
+      _aplicarMigracoes(false);
+      if(!window._bmModalEditAberto) renderTudo();
       // Silencioso — não incomoda o usuário com toast a cada save de outra aba
     }
   }catch(ex){}
@@ -8132,22 +8163,24 @@ window.addEventListener('storage', e=>{
 })();
 
 // ── Migração: marca envios editados pelo dono para proteger dados do polling/realtime ──
-(function _migrarFornEditado(){
+// Exposta como função para ser re-executada após cloud load (que pode sobrescrever state.envios)
+function _aplicarMigracoes(salvar){
   let alterou = false;
   (state.envios||[]).forEach(en=>{
-    // Proteção de fornecedores
     if(!en._fornEditadoDono){
       const temFornNome = (en.fornecedorProdutos||[]).some(f=>(f.fornecedor||'').trim().length>0);
       const temCusto    = (en.fornecedorProdutos||[]).some(f=>Number(f.custoUnitario)>0);
       if(temFornNome || temCusto){ en._fornEditadoDono = true; alterou = true; }
     }
-    // Proteção de produtos: todo envio já existente com pedidoVendedorId foi revisado pelo dono
     if(!en._produtosEditadoDono && en.pedidoVendedorId){
       en._produtosEditadoDono = true; alterou = true;
     }
   });
-  if(alterou) salvarEstado();
-})();
+  if(alterou && salvar) salvarEstado();
+  else if(alterou) _salvarLocalSilencioso();
+}
+// Executar ao iniciar (usa salvarEstado se migrou algo, para garantir persistência)
+_aplicarMigracoes(true);
 
 // ---------- Backup / Restauração ----------
 document.getElementById('fileImport').addEventListener('change', e=>{
@@ -8258,10 +8291,14 @@ document.addEventListener('keydown', e=>{
   // Subscription realtime — novos pedidos do vendedor
   sb.channel('pedidos-owner')
     .on('postgres_changes', {event:'INSERT', schema:'public', table:'pedidos_vendedor'}, payload=>{
-      window._pedidosPendentes = (window._pedidosPendentes||0) + 1;
-      window._pedidosData = [...(window._pedidosData||[]), payload.new];
+      // Insere sem duplicar e confirma com o banco
+      if(!(window._pedidosData||[]).some(x=>x.id===payload.new.id) && (payload.new.status||'pendente')==='pendente'){
+        window._pedidosData = [payload.new, ...(window._pedidosData||[])];
+        window._pedidosPendentes = window._pedidosData.length;
+      }
       _atualizarBadgePedidos();
       _renderPainelPedidos();
+      _carregarPedidosPendentes();
       toast('📥 Novo pedido do vendedor!');
       _bmSomPedido();
       // ── Notificação WhatsApp ──
@@ -8273,107 +8310,32 @@ document.addEventListener('keydown', e=>{
       if(window._bmEnviarWpp) window._bmEnviarWpp(_msg);
     })
     .on('postgres_changes', {event:'UPDATE', schema:'public', table:'pedidos_vendedor'}, payload=>{
-      // Atualiza o pedido na lista local
-      window._pedidosData=(window._pedidosData||[]).map(x=>x.id===payload.new.id?payload.new:x);
-      _atualizarBadgePedidos();
-      _renderPainelPedidos();
-      toast('📝 Pedido atualizado pelo vendedor!');
+      // Atualiza APENAS o painel de pedidos pendentes — NÃO modifica state.envios
+      // Depois de importado, o pedido pertence ao dono; o vendedor não sobrescreve mais.
+      _carregarPedidosPendentes();
     })
     .on('postgres_changes', {event:'DELETE', schema:'public', table:'pedidos_vendedor'}, payload=>{
-      window._pedidosData=(window._pedidosData||[]).filter(x=>x.id!==payload.old.id);
-      window._pedidosPendentes=Math.max(0,(window._pedidosPendentes||1)-1);
-      _atualizarBadgePedidos();
-      _renderPainelPedidos();
+      _carregarPedidosPendentes();
     })
-    .on('postgres_changes', {event:'UPDATE', schema:'public', table:'pedidos_vendedor'}, payload=>{
-      const p = payload.new;
-      // Atualiza o envio correspondente em tempo real
-      let env = (state.envios||[]).find(x=>x.pedidoVendedorId===p.id);
-      // Fallback: tenta casar por nome do cliente + data de entrega
-      if(!env && p.cliente && p.data_entrega){
-        env = (state.envios||[]).find(x=>
-          (x.cliente||'').toLowerCase().trim()===(p.cliente||'').toLowerCase().trim() &&
-          x.dataEntrega===p.data_entrega && !x.pedidoVendedorId
-        );
-        if(env) env.pedidoVendedorId=p.id; // salva para próximas atualizações
-      }
-      if(!env) return;
-      const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
-      const prodsForn=(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
-      // Só atualiza campos básicos se o dono AINDA NÃO editou este envio manualmente
-      const _donoJaEditou = env._produtosEditadoDono || env._fornEditadoDono;
-      if(!_donoJaEditou){
-        env.cliente = p.cliente||env.cliente;
-        env.dataEntrega = p.data_entrega||env.dataEntrega;
-        env.contato = p.contato||env.contato;
-        env.obs = p.obs||env.obs;
-      }
-      // Produtos: só atualiza se o dono não editou manualmente
-      if(!env._produtosEditadoDono){
-        env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
-      }
-      // Fornecedores: só mescla se o dono ainda não editou manualmente
-      if(!env._fornEditadoDono){
-        env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
-        env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
-      }
-      // Salva só localmente — não sobe versão no Supabase para não sobrescrever
-      // estado do dono quando abrir nova aba / recarregar a página
-      _salvarLocalSilencioso();
-      if(_formEnvioVazio()) renderEnvio();
-      else toast('🔄 Vendedor atualizou um pedido — salve seu formulário antes para ver.');
-    })
-    .subscribe();
+    .subscribe(status=>{
+      // Ao (re)conectar, ressincroniza para não perder pedidos enviados durante queda
+      if(status==='SUBSCRIBED') _carregarPedidosPendentes();
+    });
+
+  // Revalida ao voltar para a aba/janela e a cada 20s (somente leitura da lista de pendentes)
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) _carregarPedidosPendentes(); });
+  window.addEventListener('focus', ()=>_carregarPedidosPendentes());
+  window.addEventListener('online', ()=>_carregarPedidosPendentes());
+  setInterval(()=>{ if(!document.hidden) _carregarPedidosPendentes(); }, 20000);
 
   // Sincroniza digital na carga inicial
   setTimeout(()=>_syncDigital(), 1500);
 
   // _loadStateFromSupabase() já é chamada no startup global (com comparação de versão)
 
-  // ── Polling: verifica atualizações de pedidos confirmados a cada 30s ──
-  async function _pollPedidosConfirmados(){
-    if(!window._sb) return;
-    try{
-      const ids = (state.envios||[]).filter(e=>e.pedidoVendedorId).map(e=>e.pedidoVendedorId);
-      if(!ids.length) return;
-      const {data} = await window._sb.from('pedidos_vendedor').select('*').in('id', ids);
-      if(!data||!data.length) return;
-      let alterou = false;
-      data.forEach(p=>{
-        const env = (state.envios||[]).find(x=>x.pedidoVendedorId===p.id);
-        if(!env) return;
-        const prodsVenda=(p.produtos||[]).filter(x=>!x._tipo||x._tipo==='venda');
-        const prodsForn=(p.produtos||[]).filter(x=>x._tipo==='fornecedor');
-        // Compara ignorando campos que o USUÁRIO preenche (dataEntrega por produto, custos, fornecs manuais)
-        const novosProdSemData = JSON.stringify(prodsVenda.map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0})));
-        const atualProdSemData = JSON.stringify((env.produtos||[]).map(x=>({produto:x.produto||'',quantidade:x.quantidade||0,valor:x.valor||0,precoFinal:x.precoFinal||0})));
-        // Compara só fornecedores do vendedor (ignora os que o usuário adicionou e ignora custo/total)
-        const novosFornVend = JSON.stringify(prodsForn.map(x=>({variedade:x.variedade||x.produto||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0})));
-        const atualFornVend = JSON.stringify((env.fornecedorProdutos||[]).filter(x=>{
-          // filtra só os que vieram do vendedor (os que têm correspondência nos dados originais do vendedor)
-          return prodsForn.some(v=>(v.variedade||v.produto||'').toLowerCase().trim()===(x.variedade||'').toLowerCase().trim());
-        }).map(x=>({variedade:x.variedade||'',fornecedor:x.fornecedor||'',quantidade:x.quantidade||0})));
-        if(novosProdSemData!==atualProdSemData || novosFornVend!==atualFornVend){
-          // Produtos: só atualiza se o dono não editou manualmente
-          if(!env._produtosEditadoDono){
-            env.produtos = _mergeProdutosPreservandoDatas(env.produtos||[], prodsVenda);
-          }
-          // Fornecedores: só mescla se o dono ainda não editou manualmente
-          if(!env._fornEditadoDono){
-            env.fornecedorProdutos = _mergeFornsPreservandoCusto(env.fornecedorProdutos||[], prodsForn);
-            env.fornecedorNome = p.fornecedor||env.fornecedorNome||'';
-          }
-          // obs: só atualiza do vendedor se o dono ainda não editou manualmente
-          if(!env._produtosEditadoDono && !env._fornEditadoDono){
-            env.obs = p.obs||env.obs;
-          }
-          alterou = true;
-        }
-      });
-      if(alterou){ _salvarLocalSilencioso(); if(_formEnvioVazio()) renderEnvio(); }
-    }catch(e){}
-  }
-  setInterval(_pollPedidosConfirmados, 30000);
+  // Polling de pedidos do vendedor REMOVIDO — depois de importado, o pedido
+  // pertence ao dono e não deve ser sobrescrito pelo sistema do vendedor.
+  // A sincronização é UNIDIRECIONAL: dono → vendedor (via bidirectional sync no save).
 
   // ── PRÉ-CARREGA CLIENTES para autocomplete instantâneo ──
   setTimeout(()=>{ _bmCarregarClientes().catch(()=>{}); }, 1200);
