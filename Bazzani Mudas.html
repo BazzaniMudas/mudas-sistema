@@ -1594,6 +1594,31 @@ function salvarEstado(){
   toast('Salvo ✓');
   _syncDigital();
   _syncStateToSupabase();
+  _bmAutoBackupArquivo();
+}
+
+// ── Backup automático em ARQUIVO REAL (não depende do navegador guardar nada) ──
+// Baixa um .json pra pasta Downloads a cada poucos minutos quando há mudanças.
+// Isso protege contra limpeza de dados do navegador, troca de perfil, modo privado, etc.
+let _bmUltimoBackupArquivo = 0;
+function _bmAutoBackupArquivo(force){
+  try{
+    const agora = Date.now();
+    if(!force && (agora - _bmUltimoBackupArquivo) < 5*60*1000) return; // no máx. 1x a cada 5min
+    _bmUltimoBackupArquivo = agora;
+    const raw = JSON.stringify(state);
+    const blob = new Blob([raw], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = d.toISOString().slice(0,16).replace('T','_').replace(':','-');
+    a.href = url;
+    a.download = `bazzani-backup-auto_${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  }catch(e){ console.warn('[BM] Falha no backup automático em arquivo:', e); }
 }
 
 // Salva só no localStorage — NÃO incrementa versão, NÃO sobe para o Supabase.
@@ -1606,8 +1631,31 @@ function _salvarLocalSilencioso(){
 async function _syncStateToSupabase(){
   if(!window._sb) return;
   try{
-    await window._sb.from('app_state').upsert({id:'main', state_json: JSON.stringify(state), updated_at: new Date().toISOString()});
-  }catch(e){ console.warn('[BM] Erro ao sincronizar state:', e); }
+    const {error} = await window._sb.from('app_state').upsert({id:'main', state_json: JSON.stringify(state), updated_at: new Date().toISOString()});
+    if(error) throw error;
+    _bmSetAvisoNuvem(false);
+  }catch(e){
+    console.warn('[BM] Erro ao sincronizar state:', e);
+    _bmSetAvisoNuvem(true, e.message||'Erro desconhecido');
+  }
+}
+
+// ── Aviso visível quando a sincronização com a nuvem falha ──
+// Antes esse erro ficava só no console, escondido. Agora aparece um banner fixo na tela.
+function _bmSetAvisoNuvem(ativo, msg){
+  let el = document.getElementById('_bmAvisoNuvem');
+  if(ativo){
+    if(!el){
+      el = document.createElement('div');
+      el.id = '_bmAvisoNuvem';
+      el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#dc2626;color:#fff;text-align:center;padding:10px 16px;font-size:13px;font-weight:800;font-family:inherit;box-shadow:0 2px 8px rgba(0,0,0,.2);';
+      document.body.appendChild(el);
+    }
+    el.textContent = '⚠️ Sem conexão com a nuvem — seus dados estão salvos só neste navegador agora. (' + (msg||'') + ')';
+    el.style.display = 'block';
+  } else if(el){
+    el.style.display = 'none';
+  }
 }
 
 async function _loadStateFromSupabase(){
